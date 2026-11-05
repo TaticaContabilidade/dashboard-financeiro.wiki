@@ -1,0 +1,19 @@
+Histórico das decisões do projeto, da mais antiga para a mais recente. O estado atual de cada assunto fica na página correspondente; aqui fica o quê, quando e por quê.
+
+| # | Data | Decisão | Motivo | Página |
+|---|------|---------|--------|--------|
+| D-01 | 2026-11-05 | Repositório separado do forms-meta (microsserviço) | Aplicação grande, que evolui de forma independente | [[Visão Geral]] |
+| D-02 | 2026-11-05 | Escopo inicial: contas a pagar, contas a receber e fluxo de caixa | Pedido do usuário | [[Requisitos Funcionais]] |
+| D-03 | 2026-11-05 | Backend em Django REST com Postgres | Mesma stack do forms-meta | [[Arquitetura]] |
+| D-04 | 2026-11-05 | Dashboard em React no forms-meta, não em Power BI | Power BI embutido com segurança exige capacidade paga e RLS; "Publicar na web" deixa o relatório público | [[Arquitetura]] |
+| D-05 | 2026-11-05 | Web Service novo no Render, na mesma conta do forms-meta, sem `render.yaml` | Convenção do forms-meta | [[Deploy]] |
+| D-06 | 2026-11-05 | Acesso exclusivo da equipe financeira da Tática | Pedido do usuário | [[Papéis]] |
+| D-07 | 2026-11-05 | Gerente vê e altera; colaborador só vê | Pedido do usuário | [[Papéis]] |
+| D-08 | 2026-11-05 | Login do forms-meta será redesenhado: Adm em cada empresa e convite por e-mail que já define setor e papel | O modelo atual expõe a lista de empresas e permite que qualquer pessoa se cadastre em qualquer uma | [[Autenticação]] |
+| D-09 | 2026-11-05 | Adm tem acesso total só à própria empresa; superusuário só da Tática | Evitar que o Adm de um cliente veja outras empresas ou o financeiro | [[Papéis]] |
+| D-10 | 2026-11-05 | Conta Omie única, da Tática | Pedido do usuário | [[Integração Omie]] |
+| D-11 | 2026-11-05 | Database `dashboard_financeiro` na instância `forms-meta-db`, com role próprio | Sem custo extra e isolado por usuário de banco | [[Banco de Dados]] |
+| D-12 | 2026-11-05 | Sincronização via Render Cron Job: incremental a cada ~5 min e reconciliação diária | O dado precisa estar atualizado em minutos, e o limite de requisições do Omie impede reler tudo a cada rodada | [[Sincronização]] |
+| D-13 | 2026-11-05 | Branches saem da `dev` e o merge acontece só via PR | Pedido do usuário; a proteção de branch será configurada depois | [[Fluxo de Trabalho]] |
+| D-14 | 2026-11-05 | Usuários de teste podem ser apagados; produção tem 2 registros e as mudanças do login são aditivas | Verificado pelo usuário | [[Autenticação]] |
+| D-15 | 2026-11-05 | Documentação na wiki do GitHub do repositório, não num `docs/` dentro do código | Pedido do usuário (modelo wiki) | [[Home]] |
