@@ -1,5 +1,7 @@
 O login **não** é implementado neste repositório. Ele fica no `forms-meta` (Django + simplejwt), e este serviço só valida o JWT emitido por lá. O redesenho do login descrito nesta seção também é implementado no `forms-meta`, seguindo o CLAUDE.md daquele repositório.
 
+> **Fora do escopo deste repositório por enquanto (D-27).** O redesenho do login será feito pelo usuário quando estiver trabalhando no forms-meta. Aqui, este serviço **assume que o login já funciona** conforme o contrato abaixo: JWT RS256 com as claims da [[Validação do JWT]]. Nos testes automatizados deste repositório, os tokens são gerados com um par de chaves de teste, então a suíte não depende do forms-meta. Só a integração real (forms-meta → financeiro) fica quebrada até o login novo existir lá.
+
 **Páginas desta seção:**
 - [[Papéis]]: quem pode o quê, e quem acessa o financeiro
 - [[Convite]]: como um usuário novo entra na plataforma

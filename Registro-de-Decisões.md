@@ -28,3 +28,4 @@ Histórico das decisões do projeto, da mais antiga para a mais recente. O estad
 | D-24 | 2026-11-05 | O JWT continua; muda só o algoritmo (RS256) e entram claims novas | Esclarecimento ao usuário: login, tempos de expiração e frontend continuam iguais | [[Validação do JWT]] |
 | D-25 | 2026-11-05 | No refresh, o forms-meta relê o usuário e regrava as claims | Sem isso, uma mudança de papel ou setor só valeria em até 7 dias | [[Validação do JWT]] |
 | D-26 | 2026-11-05 | Claims do token: `papel`, `empresa_id`, `setor_id`, `empresa_interna`, `setor_financeiro` | O suficiente para a permissão do financeiro sem consultar o banco do forms-meta | [[Validação do JWT]] |
+| D-27 | 2026-11-05 | O login novo fica fora do escopo deste repositório por enquanto; este serviço assume o contrato do JWT (RS256 + claims da D-26) e os testes usam um par de chaves próprio | O usuário vai implementar o login quando estiver trabalhando no forms-meta | [[Autenticação]] |
