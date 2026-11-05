@@ -10,7 +10,7 @@ Faz parte da seção [[Autenticação]]. É a única forma de entrar na platafor
 
 - **Link de uso único, que expira em 7 dias** (RNF-06).
 - **Mecanismo reaproveitado:** o mesmo token stateless que o forms-meta já usa na redefinição de senha (`default_token_generator`).
-- **Limite de papel:** ninguém convida para um papel igual ou acima do próprio, exceto o ADM (ver a tabela "Quem convida quem" em [[Papéis]]).
+- **Limite de papel:** ninguém convida para um papel acima do próprio. O ADM convida qualquer papel abaixo de ADM; o Diretor convida Diretor, Gerente e Colaborador da própria empresa; Gerente e Colaborador não convidam (ver [[Papéis]]).
 - **Sem lista de empresas em tela pública:** nenhuma tela acessível sem login mostra a lista de empresas.
 
 ## Em aberto

@@ -27,7 +27,7 @@ Fica neste repositório. Ver [[Sincronização]].
 Implementado no forms-meta, como parte do login novo. Ver [[Autenticação]].
 
 - **RF-08: Acesso por papel ao financeiro.** Acessam o módulo o ADM, o gerente financeiro e o colaborador financeiro da Tática. O gerente vê e altera (RF-05); o colaborador só vê. Ver [[Papéis]].
-- **RF-09: Níveis de administração.** O **ADM** (desenvolvedor e donos da Tática) tem acesso master à plataforma inteira. Cada empresa cliente tem um ou mais **Diretores** *(proposta, nome a confirmar)*, com acesso total **somente à própria empresa**. Ver [[Papéis]].
+- **RF-09: Níveis de administração.** O **ADM** (desenvolvedor e donos da Tática) tem acesso master à plataforma inteira. Cada empresa cliente tem um ou mais **Diretores**, com acesso total **somente à própria empresa**. Ver [[Papéis]].
 - **RF-10: Convite por e-mail.** O ADM ou o Diretor convida pessoas por e-mail, e o convite já define **setor e papel**. O convidado só preenche nome e senha. O ADM não entra por convite: é criado pelo Django admin. Ver [[Convite]].
 - **RF-11: Fim do cadastro aberto.** O cadastro self-service atual, em que qualquer pessoa sem login escolhe empresa e setor numa lista, deixa de existir. A entrada na plataforma passa a ser só por convite.
 - **RF-12: Gestão da empresa pelo Diretor.** O Diretor gerencia setores e papéis e desativa usuários da própria empresa. O ADM pode fazer isso em qualquer empresa. **(a detalhar)**

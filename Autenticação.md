@@ -17,7 +17,7 @@ Hoje a estrutura é `Empresa` → `Setor` → `Usuario`, com `papel` `GERENTE` o
 ```
 Empresa (a Tática é uma delas; marcador "empresa interna")
  └─ Setor (ex.: Financeiro, Comercial; marcador "setor financeiro")
-     └─ Usuario   papel: ADM | DIRETOR (proposta) | GERENTE | COLABORADOR
+     └─ Usuario   papel: ADM | DIRETOR | GERENTE | COLABORADOR
 Convite: empresa, setor, papel, email, token, criado_por,
          criado_em, expira_em, aceito_em, revogado_em
 ```

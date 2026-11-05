@@ -22,3 +22,7 @@ Histórico das decisões do projeto, da mais antiga para a mais recente. O estad
 | D-18 | 2026-11-05 | ADM passa a ser acesso master à plataforma (desenvolvedor e donos da Tática): todas as empresas, ferramentas, financeiro e colaboradores; criado só pelo Django admin. Substitui o "Adm por empresa" das D-08 e D-09 | Esclarecimento do usuário sobre o que é o ADM | [[Papéis]] |
 | D-19 | 2026-11-05 | Convite válido por 7 dias | Sugestão aceita pelo usuário | [[Convite]] |
 | D-20 | 2026-11-05 | JWT assinado com RS256: o forms-meta guarda a chave privada e este serviço só a pública | Um vazamento neste serviço não permite emitir tokens | [[Validação do JWT]] |
+| D-21 | 2026-11-05 | Nível **Diretor** entre ADM e Gerente: acesso total só à própria empresa cliente, sem acesso ao financeiro | Necessário depois que o ADM virou master (D-18) | [[Papéis]] |
+| D-22 | 2026-11-05 | O Diretor pode convidar outro Diretor para a própria empresa | Pedido do usuário (ex.: sócios) | [[Papéis]] |
+| D-23 | 2026-11-05 | O ADM vê e altera no financeiro, como o Gerente | Pedido do usuário | [[Papéis]] |
+| D-24 | 2026-11-05 | O JWT continua; muda só o algoritmo (RS256) e entram claims novas | Esclarecimento ao usuário: login, tempos de expiração e frontend continuam iguais | [[Validação do JWT]] |
