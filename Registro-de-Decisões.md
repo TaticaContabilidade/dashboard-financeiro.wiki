@@ -26,3 +26,5 @@ Histórico das decisões do projeto, da mais antiga para a mais recente. O estad
 | D-22 | 2026-11-05 | O Diretor pode convidar outro Diretor para a própria empresa | Pedido do usuário (ex.: sócios) | [[Papéis]] |
 | D-23 | 2026-11-05 | O ADM vê e altera no financeiro, como o Gerente | Pedido do usuário | [[Papéis]] |
 | D-24 | 2026-11-05 | O JWT continua; muda só o algoritmo (RS256) e entram claims novas | Esclarecimento ao usuário: login, tempos de expiração e frontend continuam iguais | [[Validação do JWT]] |
+| D-25 | 2026-11-05 | No refresh, o forms-meta relê o usuário e regrava as claims | Sem isso, uma mudança de papel ou setor só valeria em até 7 dias | [[Validação do JWT]] |
+| D-26 | 2026-11-05 | Claims do token: `papel`, `empresa_id`, `setor_id`, `empresa_interna`, `setor_financeiro` | O suficiente para a permissão do financeiro sem consultar o banco do forms-meta | [[Validação do JWT]] |

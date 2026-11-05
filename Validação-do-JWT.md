@@ -31,9 +31,15 @@ Efeito para o usuário: um único login novo depois do deploy, porque os tokens 
 
 As claims são gravadas no token no momento do login, e o refresh copia as mesmas claims. Se o papel ou o setor de alguém mudar, ou se a pessoa for desativada, o token antigo continua dizendo o que dizia antes até expirar: até 15 min no access, mas até 7 dias se o refresh continuar sendo renovado.
 
-Proposta: no refresh, o forms-meta relê o usuário no banco e regrava as claims. Usuário desativado não consegue renovar o token. Assim, a mudança vale em no máximo 15 minutos.
+Decidido (D-25): no refresh, o forms-meta relê o usuário no banco e regrava as claims. Assim, a mudança vale em no máximo 15 minutos. Usuário desativado já não consegue renovar o token: o simplejwt instalado (5.5.1) checa `is_active` no refresh (`CHECK_USER_IS_ACTIVE`, ligado por padrão).
 
-## Em aberto
+## Claims do token (D-26)
 
-- [ ] **Claims.** Definir o que o token precisa carregar para a permissão funcionar. Proposta: `papel`, `empresa_id`, `setor_id`, além de dois indicadores derivados dos marcadores do cadastro: `empresa_interna` e `setor_financeiro`.
-- [ ] Confirmar a proposta de reler o usuário no refresh (claims desatualizadas).
+| Claim | Uso |
+|-------|-----|
+| `user_id` | Padrão do simplejwt |
+| `papel` | `ADM`, `DIRETOR`, `GERENTE` ou `COLABORADOR` |
+| `empresa_id` | Empresa do usuário |
+| `setor_id` | Setor do usuário |
+| `empresa_interna` | `true` se a empresa tem o marcador "empresa interna" (a Tática) |
+| `setor_financeiro` | `true` se o setor tem o marcador "setor financeiro" |
