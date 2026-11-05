@@ -8,7 +8,9 @@
 | **Ponto de corte** | Momento até o qual a última sincronização bem-sucedida já trouxe os dados |
 | **forms-meta** | Plataforma principal da Tática: login, ferramentas de Gestão e as telas do Financeiro |
 | **JWT** | Token de acesso emitido pelo forms-meta no login. Este serviço o valida. Ver [[Validação do JWT]] |
-| **Adm** | Papel com acesso total à própria empresa. Ver [[Papéis]] |
+| **ADM** | Acesso master à plataforma inteira: desenvolvedor e donos da Tática. Ver [[Papéis]] |
+| **Diretor** | *(proposta)* Papel com acesso total à própria empresa cliente, entre ADM e Gerente. Ver [[Papéis]] |
+| **Empresa interna / setor financeiro** | Marcadores no cadastro que identificam a Tática e o setor Financeiro, sem depender do nome |
 | **Convite** | Link enviado por e-mail pelo qual um usuário novo entra na plataforma. Ver [[Convite]] |
 | **Instância (Render)** | Servidor Postgres cobrado pelo Render; pode conter vários databases. Ver [[Banco de Dados]] |
 | **Role** | Usuário de banco de dados (Postgres) com permissões próprias |

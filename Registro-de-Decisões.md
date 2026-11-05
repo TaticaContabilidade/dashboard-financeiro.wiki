@@ -9,8 +9,8 @@ Histórico das decisões do projeto, da mais antiga para a mais recente. O estad
 | D-05 | 2026-11-05 | Web Service novo no Render, na mesma conta do forms-meta, sem `render.yaml` | Convenção do forms-meta | [[Deploy]] |
 | D-06 | 2026-11-05 | Acesso exclusivo da equipe financeira da Tática | Pedido do usuário | [[Papéis]] |
 | D-07 | 2026-11-05 | Gerente vê e altera; colaborador só vê | Pedido do usuário | [[Papéis]] |
-| D-08 | 2026-11-05 | Login do forms-meta será redesenhado: Adm em cada empresa e convite por e-mail que já define setor e papel | O modelo atual expõe a lista de empresas e permite que qualquer pessoa se cadastre em qualquer uma | [[Autenticação]] |
-| D-09 | 2026-11-05 | Adm tem acesso total só à própria empresa; superusuário só da Tática | Evitar que o Adm de um cliente veja outras empresas ou o financeiro | [[Papéis]] |
+| D-08 | 2026-11-05 | Login do forms-meta será redesenhado: ~~Adm em cada empresa~~ (substituído pela D-18) e convite por e-mail que já define setor e papel | O modelo atual expõe a lista de empresas e permite que qualquer pessoa se cadastre em qualquer uma | [[Autenticação]] |
+| D-09 | 2026-11-05 | ~~Adm tem acesso total só à própria empresa~~ (substituído pela D-18); superusuário só da Tática | Evitar que o Adm de um cliente veja outras empresas ou o financeiro | [[Papéis]] |
 | D-10 | 2026-11-05 | Conta Omie única, da Tática | Pedido do usuário | [[Integração Omie]] |
 | D-11 | 2026-11-05 | Database `dashboard_financeiro` na instância `forms-meta-db`, com role próprio | Sem custo extra e isolado por usuário de banco | [[Banco de Dados]] |
 | D-12 | 2026-11-05 | Sincronização via Render Cron Job: incremental a cada ~5 min e reconciliação diária | O dado precisa estar atualizado em minutos, e o limite de requisições do Omie impede reler tudo a cada rodada | [[Sincronização]] |
@@ -18,3 +18,7 @@ Histórico das decisões do projeto, da mais antiga para a mais recente. O estad
 | D-14 | 2026-11-05 | Usuários de teste podem ser apagados; produção tem 2 registros e as mudanças do login são aditivas | Verificado pelo usuário | [[Autenticação]] |
 | D-15 | 2026-11-05 | Documentação na wiki do GitHub do repositório, não num `docs/` dentro do código | Pedido do usuário (modelo wiki) | [[Home]] |
 | D-16 | 2026-11-05 | Repositório `TaticaContabilidade/dashboard-financeiro` **privado**, criado pelo usuário | A wiki documenta decisões de segurança e a estrutura do financeiro | [[Fluxo de Trabalho]] |
+| D-17 | 2026-11-05 | Tática e setor Financeiro identificados por marcadores fixos no cadastro ("empresa interna" e "setor financeiro"), nunca pelo nome | Renomear a empresa ou o setor não pode alterar quem tem acesso | [[Papéis]] |
+| D-18 | 2026-11-05 | ADM passa a ser acesso master à plataforma (desenvolvedor e donos da Tática): todas as empresas, ferramentas, financeiro e colaboradores; criado só pelo Django admin. Substitui o "Adm por empresa" das D-08 e D-09 | Esclarecimento do usuário sobre o que é o ADM | [[Papéis]] |
+| D-19 | 2026-11-05 | Convite válido por 7 dias | Sugestão aceita pelo usuário | [[Convite]] |
+| D-20 | 2026-11-05 | JWT assinado com RS256: o forms-meta guarda a chave privada e este serviço só a pública | Um vazamento neste serviço não permite emitir tokens | [[Validação do JWT]] |

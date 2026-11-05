@@ -5,7 +5,7 @@ Ver também: [[Requisitos Funcionais]].
 ## Segurança
 
 - **RNF-01: Permissão sempre checada no servidor.** Todo endpoint checa o papel do usuário. Esconder botão ou rota no React não é controle de acesso. O colaborador nunca consegue chamar um endpoint de escrita.
-- **RNF-02: Isolamento entre empresas.** O Adm de uma empresa nunca vê dados de outra, e nenhuma empresa cliente vê o financeiro da Tática. O superusuário do Django é exclusivo da Tática.
+- **RNF-02: Isolamento entre empresas.** O Diretor de uma empresa nunca vê dados de outra, e nenhuma empresa cliente vê o financeiro da Tática. O acesso global (ADM) é restrito ao desenvolvedor e aos donos da Tática e só é concedido pelo Django admin. O superusuário do Django é exclusivo do desenvolvedor.
 - **RNF-03: Credenciais fora do código.** Credenciais do Omie, chaves de assinatura e senhas de banco ficam só em variáveis de ambiente, nunca no git nem em log.
 - **RNF-04: Sem dado financeiro em log.** Os logs registram o que aconteceu (contagens, tempos, erros), nunca payloads financeiros completos.
 - **RNF-05: Banco isolado por usuário de banco.** O role do `dashboard_financeiro` não acessa o `forms_meta`, e vice-versa. Ver [[Banco de Dados]].
