@@ -17,3 +17,4 @@ Histórico das decisões do projeto, da mais antiga para a mais recente. O estad
 | D-13 | 2026-11-05 | Branches saem da `dev` e o merge acontece só via PR | Pedido do usuário; a proteção de branch será configurada depois | [[Fluxo de Trabalho]] |
 | D-14 | 2026-11-05 | Usuários de teste podem ser apagados; produção tem 2 registros e as mudanças do login são aditivas | Verificado pelo usuário | [[Autenticação]] |
 | D-15 | 2026-11-05 | Documentação na wiki do GitHub do repositório, não num `docs/` dentro do código | Pedido do usuário (modelo wiki) | [[Home]] |
+| D-16 | 2026-11-05 | Repositório `TaticaContabilidade/dashboard-financeiro` **privado**, criado pelo usuário | A wiki documenta decisões de segurança e a estrutura do financeiro | [[Fluxo de Trabalho]] |

@@ -1,6 +1,6 @@
 ## Código: branches e PR
 
-Repositório: `git@github.com:TaticaContabilidade/dashboard-financeiro.git`. A branch base é a **`dev`**, e o merge acontece **só via PR** (D-13).
+Repositório: `git@github.com:TaticaContabilidade/dashboard-financeiro.git` (**privado**, D-16). A branch base é a **`dev`**, e o merge acontece **só via PR** (D-13).
 
 1. Rodar os testes (`pytest`). Não commitar com teste quebrado.
 2. Criar a branch a partir da `dev` atualizada, no formato `<tipo>/<nome-curto>`. Tipos: `feat/`, `fix/`, `docs/`, `chore/`, `test/`. Exemplo: `feat/sync-contas-pagar`.
