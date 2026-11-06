@@ -14,6 +14,15 @@ Este serviço não emite token nem tem tabela de usuários. Ele recebe o JWT que
 
 Isso exige mudar a configuração do simplejwt no forms-meta (`ALGORITHM = 'RS256'`, `SIGNING_KEY` e `VERIFYING_KEY`). A troca de algoritmo invalida os tokens já emitidos, então todos os usuários precisam fazer login de novo uma vez.
 
+## Como está implementado
+
+- **Autenticação:** `JWTStatelessUserAuthentication` do simplejwt. O usuário da requisição é um `TokenUser` montado só a partir do token, sem consulta a banco, e as claims ficam acessíveis como atributos (`request.user.papel`).
+- **Chaves:** `SIGNING_KEY = None` (o serviço nunca emite token) e `VERIFYING_KEY` vem da variável `JWT_PUBLIC_KEY`.
+- **Algoritmo:** o decode só aceita RS256, então um token HS256 é recusado.
+- **Permissão:** fica num único lugar, `apps/acesso/permissoes.py` (`AcessoFinanceiro`), aplicada como permissão padrão de todas as views (deny-by-default). As claims booleanas só valem se forem o `true` do JSON, e `user_id: null` é barrado.
+- **Para o React:** `GET /api/financeiro/meu-acesso/` diz se o usuário pode alterar. É só conveniência de interface; cada endpoint continua checando a permissão no servidor.
+- **Testes:** geram um par de chaves a cada execução (`config/settings_test.py`) e assinam os próprios tokens.
+
 ## O que muda e o que continua igual
 
 O JWT continua. Mudam só a forma de assinar e o conteúdo do token.

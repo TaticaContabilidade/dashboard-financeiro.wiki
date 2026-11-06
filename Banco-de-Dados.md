@@ -28,9 +28,7 @@ Registradas como D-11 no [[Registro de Decisões]].
 
 ## Ambiente local (Docker)
 
-Postgres 16 via `docker compose`. O forms-meta já usa as portas 5434 (dev) e 5433 (teste) no host, então este repositório usa outras portas para os dois projetos rodarem ao mesmo tempo.
-
-- [ ] Definir as portas locais ao criar o `docker-compose.yml`.
+Postgres 16 via `docker compose`, em **`localhost:5436`** (D-28). O forms-meta já usa 5434 (dev) e 5433 (teste), então os dois projetos rodam ao mesmo tempo. O banco de teste (`test_dashboard_financeiro`) é criado e apagado automaticamente pelo pytest-django nesse mesmo Postgres. A API local fica em `localhost:8001` (8000 é do backend do forms-meta).
 
 ## Modelo de dados
 
