@@ -32,4 +32,6 @@ Postgres 16 via `docker compose`, em **`localhost:5436`** (D-28). O forms-meta j
 
 ## Modelo de dados
 
-- [ ] Definir junto com o mapeamento dos endpoints do Omie (ver [[Integração Omie]]).
+- **Toda tabela financeira tem `empresa_id`** (herda de `ModeloDaEmpresa`), indexado e sem FK, porque as empresas moram no banco do forms-meta. Unicidade sempre composta com a empresa. Ver [[Multiempresa]].
+- **Tabelas existentes:** `omie_contas` (uma conta Omie por empresa, com credenciais cifradas).
+- [ ] Tabelas de contas a pagar, contas a receber e movimentos: definir junto com o mapeamento dos endpoints do Omie (ver [[Integração Omie]]).

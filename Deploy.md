@@ -24,7 +24,7 @@ Nenhum recurso é criado sem aprovação do usuário (RNF-13).
 | `DJANGO_DEBUG` | `false` em produção |
 | `DJANGO_ALLOWED_HOSTS` | Domínio do Web Service |
 | `DJANGO_CORS_ALLOWED_ORIGINS` | Domínio do frontend do forms-meta |
-| `OMIE_APP_KEY` / `OMIE_APP_SECRET` | Credenciais do Omie (ver [[Integração Omie]]) |
+| `OMIE_CREDENCIAIS_CHAVE` | Chave Fernet que cifra as credenciais Omie de cada empresa no banco. Aceita várias, separadas por vírgula, para rotação. Só é exigida quando alguma credencial é gravada ou lida (ver [[Integração Omie]]) |
 | `JWT_PUBLIC_KEY` | Chave **pública** RS256 do forms-meta, em PEM (multilinha ou com `\n`). **Obrigatória:** sem ela o processo não sobe. A privada nunca vem para cá (ver [[Validação do JWT]]) |
 
 Todas também ficam documentadas no `.env.example` quando o projeto for criado.

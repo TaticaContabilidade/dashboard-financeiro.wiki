@@ -4,8 +4,8 @@ Faz parte da seção [[Autenticação]].
 
 | Papel | Quem | Alcance |
 |-------|------|---------|
-| **ADM** | Desenvolvedor do sistema e donos da Tática | **Plataforma inteira (master):** todas as empresas, todas as ferramentas, o financeiro e os colaboradores de todos os setores (D-18) |
-| **Diretor** | Donos de cada empresa, **inclusive da Tática** (D-30) | **Empresa inteira:** convida pessoas, gerencia setores e papéis, vê os colaboradores e os dados de todos os setores da própria empresa. Nunca vê outras empresas. No financeiro, ver a tabela abaixo |
+| **ADM** | **Só o desenvolvedor do sistema** (D-31) | **Plataforma inteira (master):** todas as empresas, todas as ferramentas, o financeiro de qualquer empresa e os colaboradores de todos os setores (D-18) |
+| **Diretor** | Donos de cada empresa, **inclusive da Tática** (D-30) | **Empresa inteira:** convida pessoas, gerencia setores e papéis, vê os colaboradores e os dados de todos os setores da própria empresa, **inclusive o financeiro**. Nunca vê outras empresas |
 | **Gerente** | Responsável de um setor | O próprio setor |
 | **Colaborador** | Membro de um setor | Os próprios dados |
 
@@ -13,7 +13,7 @@ Faz parte da seção [[Autenticação]].
 
 - **Não é um papel por empresa:** é acesso master à plataforma. Substitui a definição anterior de "Adm em cada empresa cliente" (D-08/D-09, ver [[Registro de Decisões]]).
 - **Criado só pelo Django admin, por um superusuário.** Nunca por convite nem por self-service, porque permitir isso abriria caminho para escalonamento de privilégio.
-- **Superusuário do Django (`is_superuser`):** só o desenvolvedor. Os donos são ADM dentro da aplicação, mas não precisam acessar o Django admin.
+- **Superusuário do Django (`is_superuser`):** também só o desenvolvedor. Os donos da Tática são Diretor, como os donos de qualquer empresa (D-30, D-31).
 
 ### Diretor
 
@@ -23,17 +23,19 @@ Faz parte da seção [[Autenticação]].
 
 ## Acesso ao módulo Financeiro
 
+O financeiro é multiempresa (ver [[Multiempresa]]): cada um vê **só a própria empresa**, exceto o ADM.
+
 | Quem | No Financeiro |
 |------|---------------|
-| ADM | Acesso total: vê e altera (D-23) |
-| Diretor da **empresa Tática** (donos) | Vê e altera, em qualquer setor (D-30) |
-| Gerente do **setor Financeiro** da **empresa Tática** | Vê e altera, quando a operação for possível no Omie (RF-05) |
-| Colaborador do **setor Financeiro** da **empresa Tática** | Só vê. Nenhum endpoint de escrita aceita esse papel |
-| Qualquer outro (Diretor de empresa cliente, gerentes de outros setores, empresas clientes) | Sem acesso: os dados são da conta Omie da Tática (D-10) |
+| ADM (desenvolvedor) | Vê e altera o financeiro de **qualquer** empresa (D-23, D-31) |
+| Diretor (donos), em qualquer setor | Vê e altera o financeiro da própria empresa (D-30, D-32) |
+| Gerente do **setor Financeiro** | Vê e altera o da própria empresa, quando a operação for possível no Omie (RF-05) |
+| Colaborador do **setor Financeiro** | Só vê o da própria empresa. Nenhum endpoint de escrita aceita esse papel |
+| Gerente e Colaborador de outros setores | Sem acesso |
 
-**Como identificar a Tática e o setor Financeiro** (D-17): por um marcador fixo no cadastro, e nunca pelo nome. A empresa tem o marcador "empresa interna" e o setor tem o marcador "setor financeiro". Assim, renomear a empresa ou o setor não altera quem tem acesso.
+**Como identificar o setor Financeiro** (D-17): por um marcador fixo no cadastro do setor ("setor financeiro"), nunca pelo nome. O marcador "empresa interna" continua existindo para identificar a Tática, mas não decide mais o acesso ao financeiro.
 
-Neste serviço, a checagem fica concentrada numa única permission class do DRF.
+Neste serviço, a regra fica concentrada numa única permission class do DRF (`apps/acesso/permissoes.py`), e a escolha da empresa fica em `apps/acesso/escopo.py`.
 
 ## Quem convida quem
 
@@ -44,10 +46,5 @@ Neste serviço, a checagem fica concentrada numa única permission class do DRF.
 | Gerente / Colaborador | Ninguém |
 
 Ver [[Convite]].
-
-## Em aberto
-
-- [ ] Com os donos da Tática como Diretor, o **ADM** passa a ser só o desenvolvedor? (A D-18 dizia "desenvolvedor e donos".)
-- [ ] O financeiro vai ser oferecido às empresas clientes, cada uma vendo os dados do **próprio** Omie? Se sim, a conta Omie deixa de ser única (D-10) e o módulo vira multiempresa. Até decidir, o Diretor de empresa cliente fica sem acesso.
 
 Ver também: [[Requisitos Funcionais]] (RF-08 a RF-12).

@@ -1,10 +1,14 @@
-## Conta
+## Contas
 
-**Uma única conta Omie, da própria Tática** (D-10). Como não existe uma conta por empresa cliente, os dados financeiros não precisam ser separados por empresa neste serviço.
+**Cada empresa tem a própria conta Omie** (D-32, que revoga a conta única da D-10). Ver [[Multiempresa]].
 
 ## Credenciais
 
-`OMIE_APP_KEY` e `OMIE_APP_SECRET` ficam em variáveis de ambiente do Render, no Web Service e no Cron Job. Nunca no git, no banco ou em log (RNF-03). Ver [[Deploy]].
+- **Onde ficam:** no banco, no model `ContaOmie` (tabela `omie_contas`), uma por empresa. `app_key` e `app_secret` são guardados **cifrados** com Fernet (`apps/omie/cifra.py`).
+- **A chave de cifra** fica na variável `OMIE_CREDENCIAIS_CHAVE`, nunca no banco. Assim, um dump do banco sozinho não expõe as credenciais (RNF-03). Ver [[Deploy]].
+- **Rotação da chave:** a variável aceita várias chaves separadas por vírgula, e a primeira cifra os valores novos. Para trocar: coloque a nova na frente (`NOVA,ANTIGA`), rode `manage.py recifrar_contas_omie` e remova a antiga.
+- **Cadastro:** `manage.py configurar_conta_omie --empresa-id N`, que pede as credenciais no terminal sem eco e nunca por argumento. `--desativar` desliga a sincronização da empresa sem apagar as credenciais.
+- **Leitura:** só por `ContaOmie.credenciais()`, no momento de montar a chamada ao Omie. As credenciais nunca vão para serializer, log ou `repr`.
 
 ## Endpoints
 
@@ -15,11 +19,11 @@
   - cadastros auxiliares: contas correntes, categorias, clientes e fornecedores
 - [ ] Confirmar o limite de requisições do Omie e o que a API responde quando ele é atingido.
 - [ ] Confirmar os filtros por data de alteração em cada endpoint. Eles são a base da sincronização incremental (ver [[Sincronização]]).
-- [ ] Verificar se o plano da Tática tem **webhooks** para eventos financeiros (evolução futura da sincronização).
+- [ ] Verificar se o Omie oferece **webhooks** para eventos financeiros (evolução futura da sincronização). Num cenário multiempresa, cada empresa precisaria configurar o webhook no próprio Omie.
 
 ## Escrita no Omie (RF-05)
 
-O gerente pode alterar dados quando a API permitir. Cada operação de escrita é decidida e documentada aqui antes de implementar; nenhuma é liberada em bloco.
+ADM, Diretor e Gerente do setor financeiro podem alterar dados da própria empresa quando a API permitir (ADM em qualquer empresa). Cada operação de escrita é decidida e documentada aqui antes de implementar; nenhuma é liberada em bloco.
 
 - [ ] Lista de operações de escrita permitidas.
 

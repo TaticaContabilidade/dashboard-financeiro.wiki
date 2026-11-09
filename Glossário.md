@@ -8,7 +8,7 @@
 | **Ponto de corte** | Momento até o qual a última sincronização bem-sucedida já trouxe os dados |
 | **forms-meta** | Plataforma principal da Tática: login, ferramentas de Gestão e as telas do Financeiro |
 | **JWT** | Token de acesso emitido pelo forms-meta no login. Este serviço o valida. Ver [[Validação do JWT]] |
-| **ADM** | Acesso master à plataforma inteira: desenvolvedor e donos da Tática. Ver [[Papéis]] |
+| **ADM** | Acesso master à plataforma inteira: só o desenvolvedor. Ver [[Papéis]] |
 | **Diretor** | Papel dos donos de cada empresa (inclusive da Tática), com acesso total à própria empresa, entre ADM e Gerente. Ver [[Papéis]] |
 | **Empresa interna / setor financeiro** | Marcadores no cadastro que identificam a Tática e o setor Financeiro, sem depender do nome |
 | **Convite** | Link enviado por e-mail pelo qual um usuário novo entra na plataforma. Ver [[Convite]] |
@@ -16,3 +16,6 @@
 | **Role** | Usuário de banco de dados (Postgres) com permissões próprias |
 | **RF / RNF** | Requisito funcional / requisito não funcional. Ver [[Requisitos Funcionais]] e [[Requisitos Não Funcionais]] |
 | **D-xx** | Identificador de uma decisão no [[Registro de Decisões]] |
+| **Multiempresa** | Cada empresa vê só os dados do próprio Omie; toda tabela financeira tem `empresa_id`. Ver [[Multiempresa]] |
+| **Trava de empresa** | Regra que decide de qual empresa são os dados de uma requisição (`apps/acesso/escopo.py`). Ver [[Multiempresa]] |
+| **ContaOmie** | Credenciais Omie de uma empresa, guardadas cifradas no banco. Ver [[Integração Omie]] |

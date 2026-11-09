@@ -11,11 +11,22 @@ Um comando de management do Django, do mesmo código da API, executado por um **
 
 Requisito: o dado precisa estar atualizado **em questão de minutos** (RNF-08).
 
+## Por empresa (D-32)
+
+Cada empresa tem o próprio Omie (ver [[Multiempresa]]). A cada rodada, o comando:
+
+1. Lista as `ContaOmie` com `ativa = True`.
+2. Para cada empresa, abre um lock próprio (`pg_try_advisory_lock` com o `empresa_id`). Se ela ainda estiver sendo sincronizada pela rodada anterior, pula para a próxima empresa.
+3. Busca no Omie **daquela empresa**, com as credenciais dela, e grava tudo com o `empresa_id` dela.
+4. Registra a execução e o ponto de corte **daquela empresa**.
+
+**A falha de uma empresa não interrompe as outras.** Credencial errada ou Omie fora do ar numa empresa fica registrada na execução dela, e o comando segue para a próxima.
+
 ## Regras
 
-- **Ponto de corte gravado no banco.** Cada rodada bem-sucedida registra até quando sincronizou. Uma rodada que falha não avança o ponto de corte (RNF-11).
+- **Ponto de corte gravado no banco, por empresa.** Cada rodada bem-sucedida registra até quando sincronizou. Uma rodada que falha não avança o ponto de corte (RNF-11).
 - **Sem sobreposição.** Um lock no Postgres (por exemplo, `pg_try_advisory_lock`) garante que, se uma rodada ainda estiver em andamento, a próxima saia sem fazer nada (RNF-10).
-- **Limite de requisições do Omie.** Paginação e nova tentativa com espera quando o Omie limitar (RNF-09).
+- **Limite de requisições do Omie.** Paginação e nova tentativa com espera quando o Omie limitar (RNF-09). O limite é por conta (app_key), então empresas diferentes não disputam a mesma cota. A confirmar na documentação do Omie.
 - **Registro de cada execução.** Início, fim, quantidade de registros por entidade e o erro, se houver. É a base do "atualizado há X min" (RF-04) e do monitoramento (RNF-12).
 
 ## Custo e alternativa
