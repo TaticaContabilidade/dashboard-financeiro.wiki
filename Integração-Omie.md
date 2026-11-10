@@ -18,7 +18,17 @@ Todas as chamadas são `POST` com JSON para `https://app.omie.com.br/api/v1/<mó
 {"call": "ListarContasPagar", "app_key": "...", "app_secret": "...", "param": [{"pagina": 1, "registros_por_pagina": 100}]}
 ```
 
-As datas vão no formato `dd/mm/aaaa`. Confirmar o formato exato no primeiro teste real.
+As datas vão no formato `dd/mm/aaaa`.
+
+**Confirmado com o Omie real (2026-11-10):** uma chamada com credencial inventada voltou **HTTP 403** com `faultstring: "A chave de acesso não está preenchida ou não é válida."` e `faultcode: "SOAP-ENV:Server"`. O formato da chamada está correto, e esse erro é classificado como credencial.
+
+## Cliente implementado (PR #4)
+
+- **`apps/omie/cliente.py` (`ClienteOmie`):** `chamar()` e `listar()` (paginação), com atalhos para os métodos da tabela abaixo.
+- **`apps/omie/erros.py`:** classifica cada resposta pelo que a sincronização deve fazer (transitório, limite, redundante, bloqueio, credencial, permanente). Fault desconhecido conta como permanente, para não insistir.
+- **`apps/omie/limitador.py`:** trava de taxa por janela deslizante (800/min por IP, 200/min por app_key + método). Ver "Limites de consumo".
+- **Novas tentativas** só para falha de rede/5xx: duas, com espera de 2 s e 5 s. O resto sobe na primeira vez.
+- **`manage.py testar_conta_omie --empresa-id N`:** responde as pendências abaixo com uma conta real e mostra só contagens e estrutura, nunca valores.
 
 ## Mapeamento dos endpoints (levantado em 2026-11-10)
 
@@ -41,9 +51,11 @@ Fonte: documentação oficial em `app.omie.com.br/api/v1/...`, mais a central de
 | Por **IP** | 960 requisições/min |
 | Por IP + app_key + método | 240 requisições/min |
 | Simultâneas por IP + app_key + método | 4 (alguns métodos: 1). Escritas simultâneas não são permitidas |
-| Registros por página | **Conflitante na documentação:** 50 (páginas dos métodos), 100 (central de ajuda), e um exemplo usa 500. Usar 100 e confirmar no primeiro teste |
+| Registros por página | **Conflitante na documentação:** 50 (páginas dos métodos), 100 (central de ajuda), e um exemplo usa 500. O cliente usa 100; o `testar_conta_omie` testa 500, 100 e 50 |
 | Consulta repetida ao mesmo id em menos de 60 s | Só a primeira devolve dados |
 | Erros não tratados | Na 10ª requisição com erro (mesmo IP + app_key + método): **bloqueio de 30 min (HTTP 425)** |
+
+**A janela é fixa ou deslizante?** A documentação não diz. O cliente assume a **deslizante** (conta as requisições dos últimos 60 s a cada momento), que é a hipótese mais restritiva e serve para as duas. Os contadores não acumulam: o que tem mais de 60 s sai da conta.
 
 **Consequências para o desenho:**
 
@@ -71,7 +83,7 @@ Fonte: documentação oficial em `app.omie.com.br/api/v1/...`, mais a central de
 
 ## Pendências
 
-- [ ] **Teste real com uma conta:** confirmar o formato da chamada, o tamanho máximo de página, se `dDtAltDe` também cai na regra dos 30 dias, e se `ListarMovimentos` basta para a pagar, a receber e o fluxo de caixa.
+- [ ] **Teste real com a conta da Tática** (`testar_conta_omie`): tamanho máximo de página, se `dDtAltDe` também cai na regra dos 30 dias, e se `ListarMovimentos` basta para a pagar, a receber e o fluxo de caixa. O formato da chamada já foi confirmado.
 - [ ] **Custo por empresa (R$ 49,90/mês por app):** cada cliente cria o próprio app e paga? A Tática absorve? Ou vale buscar a certificação na Omie.Store (isenção, e possivelmente uma instalação mais simples para o cliente)? **Decisão de negócio.**
 - [ ] Lista de eventos e formato do payload dos webhooks: perguntar ao suporte do Omie.
 
