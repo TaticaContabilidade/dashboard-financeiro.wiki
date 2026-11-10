@@ -29,6 +29,15 @@ Cada empresa tem o próprio Omie (ver [[Multiempresa]]). A cada rodada, o comand
 - **Limite de requisições do Omie.** Paginação e nova tentativa com espera quando o Omie limitar (RNF-09). O limite é por conta (app_key), então empresas diferentes não disputam a mesma cota. A confirmar na documentação do Omie.
 - **Registro de cada execução.** Início, fim, quantidade de registros por entidade e o erro, se houver. É a base do "atualizado há X min" (RF-04) e do monitoramento (RNF-12).
 
+## Limites do Omie que moldam a sincronização
+
+Detalhes em [[Integração Omie]].
+
+- **Teto global de 960 requisições/min por IP,** somando todas as empresas. A sincronização controla o próprio ritmo e espaça as empresas quando o volume crescer.
+- **Incremental por dia, não por hora.** O Omie filtra alteração só por data, então cada rodada pede "alterados de ontem até hoje" e faz *upsert*. É idempotente: rebuscar o mesmo título não duplica nada.
+- **Parar de insistir em erro permanente.** Dez erros seguidos bloqueiam a empresa por 30 min (HTTP 425). Credencial inválida ou aplicativo sem pagamento marcam a `ContaOmie` com erro e suspendem as tentativas até alguém corrigir. Erro passageiro (instabilidade, limite de requisições) espera e tenta na próxima rodada, com espera crescente.
+- **Nada de consultas repetidas ao mesmo id em menos de 60 s:** o Omie devolve vazio a partir da segunda.
+
 ## Custo e alternativa
 
 O Cron Job do Render é cobrado pelo tempo de execução, e cada execução sobe um container novo, o que leva alguns segundos. Com intervalos de poucos minutos, um **Background Worker** (processo sempre ligado, com custo fixo) pode sair igual ou mais barato.
