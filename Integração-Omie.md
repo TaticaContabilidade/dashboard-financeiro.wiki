@@ -38,7 +38,7 @@ Fonte: documentação oficial em `app.omie.com.br/api/v1/...`, mais a central de
 |----------|------------------|--------------------|-------------|
 | Contas a pagar | `financas/contapagar/` · `ListarContasPagar` | `filtrar_por_data_de`/`_ate` + `filtrar_apenas_inclusao`/`filtrar_apenas_alteracao` | Status: `CANCELADO`, `PAGO`, `LIQUIDADO`, `EMABERTO`, `PAGTO_PARCIAL`, `VENCEHOJE`, `AVENCER`, `ATRASADO`. Id: `codigo_lancamento_omie`. Datas de inclusão/alteração em `info.dInc`/`dAlt` |
 | Contas a receber | `financas/contareceber/` · `ListarContasReceber` | Mesmos filtros | Mesma estrutura, com cliente no lugar de fornecedor |
-| Movimentos (títulos + baixas + conta corrente) | `financas/mf/` · `ListarMovimentos` | `dDtAltDe`/`dDtAltAte`, `dDtIncDe`/`dDtIncAte` | Cobre contas a pagar e a receber (`cNatureza` P/R), baixas e lançamentos em conta corrente. Traz `resumo` com `nValPago`, `nValAberto` e `cLiquidado`. **Sem `dDtEmisDe`/`dDtEmisAte`, devolve só os últimos 30 dias** |
+| Movimentos (títulos + baixas + conta corrente) | `financas/mf/` · `ListarMovimentos` | `dDtAltDe`/`dDtAltAte`, `dDtIncDe`/`dDtIncAte` | Cobre contas a pagar e a receber (`cNatureza` P/R), baixas e lançamentos em conta corrente. Traz `resumo` com `nValPago`, `nValAberto` e `cLiquidado`. A documentação diz que, sem `dDtEmisDe`/`dDtEmisAte`, devolve só os últimos 30 dias; **com `dDtAltDe`/`dDtAltAte` isso não acontece** (teste real, ver abaixo). Máximo de **100 por página** |
 | Saldos por conta | `financas/extrato/` · `ListarExtrato` | Por período (`dPeriodoInicial`/`Final`) | `nSaldoAtual`, `nSaldoAtualPrevisto`, `nSaldoConciliado`. `cExibirApenasSaldo` traz só os saldos. Uma chamada por conta corrente |
 | Contas correntes | `geral/contacorrente/` · `ListarContasCorrentes` | `filtrar_por_data_de` + `filtrar_apenas_alteracao` | `nCodCC`, `descricao`, `tipo_conta_corrente`, `saldo_inicial`, `inativo` |
 | Categorias | `geral/categorias/` · `ListarCategorias` | **Não tem** | `codigo`, `descricao`, `conta_receita`/`conta_despesa`, `categoria_superior`. Releitura completa (cadastro pequeno) |
@@ -51,7 +51,7 @@ Fonte: documentação oficial em `app.omie.com.br/api/v1/...`, mais a central de
 | Por **IP** | 960 requisições/min |
 | Por IP + app_key + método | 240 requisições/min |
 | Simultâneas por IP + app_key + método | 4 (alguns métodos: 1). Escritas simultâneas não são permitidas |
-| Registros por página | **Conflitante na documentação:** 50 (páginas dos métodos), 100 (central de ajuda), e um exemplo usa 500. O cliente usa 100; o `testar_conta_omie` testa 500, 100 e 50 |
+| Registros por página | **100** (confirmado no teste real de 2026-11-12: pedindo 500, o `ListarMovimentos` devolve 100). A documentação era conflitante (50/100/500) |
 | Consulta repetida ao mesmo id em menos de 60 s | Só a primeira devolve dados |
 | Erros não tratados | Na 10ª requisição com erro (mesmo IP + app_key + método): **bloqueio de 30 min (HTTP 425)** |
 
@@ -76,14 +76,60 @@ Fonte: documentação oficial em `app.omie.com.br/api/v1/...`, mais a central de
 
 ## Proposta de uso (aguardando decisão)
 
-1. **Fonte principal de títulos e baixas: `ListarMovimentos`.** Ele cobre a pagar e a receber num método só e já traz o resumo pago/aberto e a data de pagamento, que é o necessário para o fluxo de caixa realizado. `ListarContasPagar`/`ListarContasReceber` entram só se faltar algum campo. **Validar com dados reais antes de fixar.**
+1. **Fonte principal de títulos e baixas: `ListarMovimentos`.** Ele cobre a pagar e a receber num método só e já traz o resumo pago/aberto e a data de pagamento, que é o necessário para o fluxo de caixa realizado. `ListarContasPagar`/`ListarContasReceber` entram só se faltar algum campo. **O teste real confirmou que ele serve** (ver "Teste real com a conta da Tática"), com nome de fornecedor/cliente e de categoria vindos dos cadastros auxiliares.
 2. **Saldos por `ListarExtrato`** (uma chamada por conta corrente, só saldos).
 3. **Cadastros auxiliares** (categorias, contas correntes, clientes/fornecedores): uma vez por dia, na reconciliação.
 4. **Incremental com granularidade de dia.** Os filtros de alteração aceitam só a data, sem hora. Cada rodada pede "alterados de ontem até hoje" e grava por *upsert* (`empresa_id` + id do Omie). Rebusca o que mudou no dia, mas não perde nada na virada da meia-noite.
 
+## Teste real com a conta da Tática (2026-11-12)
+
+Saída do `testar_conta_omie --empresa-id 1`, rodado pelo usuário. Só contagens e nomes de campos; nenhum valor saiu da máquina dele.
+
+**Respostas às pendências:**
+
+| Dúvida | Resultado |
+|--------|-----------|
+| Tamanho máximo de página | **100.** Pedindo 500, vieram 100 (`nTotPaginas=74` para 7.167 registros) |
+| `dDtAltDe` cai na regra dos 30 dias? | **Não.** Dos 7.155 movimentos alterados nos últimos 90 dias, 2.207 foram emitidos há mais de 30 dias. O incremental por data de alteração funciona sem filtro de emissão |
+| `ListarMovimentos` basta? | **Sim, para a pagar, a receber e o fluxo de caixa**, completado pelos cadastros (ver abaixo) |
+| Paginação do cliente | Funciona: leu as 74 páginas pelo `nTotPaginas` (movimentos) e as 3 pelo `total_de_paginas` (categorias) |
+
+**Volume da Tática:**
+
+- ~80 movimentos alterados por dia (437 em 7 dias, 7.155 em 90): o incremental de cada rodada cabe em 1 ou 2 páginas.
+- 7.424 contas a pagar no total; 13 contas correntes (9 ativas); 280 categorias (81 receita, 198 despesa).
+- ~1 s por chamada. Ler 74 páginas em sequência levou ~70 s, bem abaixo dos limites (uma empresa sozinha não passa de ~60 chamadas/min).
+
+**Estrutura de um movimento (`ListarMovimentos`):**
+
+- `detalhes`: `nCodTitulo`, `cNatureza` (P/R), `cStatus`, `cGrupo`, `cOrigem`, `cTipo`, `cCodCateg`, `nCodCliente`, `nCodCC`, `nCodTitRepet`, `cNumParcela`, `cNumOS`, `dDtEmissao`, `dDtVenc`, `dDtPrevisao`, `dDtPagamento`, `dDtRegistro`, `nValorTitulo`.
+- `resumo`: `cLiquidado`, `nValPago`, `nValAberto`, `nValLiquido`, `nJuros`, `nMulta`, `nDesconto`.
+- **Status vistos:** `PAGO`, `RECEBIDO`, `A VENCER`, `VENCE HOJE`, `ATRASADO`, `PAGTO PARCIAL`, `CANCELADO`, `PREVISAO`. A grafia é diferente da do `ListarContasPagar` (`AVENCER`, `VENCEHOJE`...): o código não pode assumir uma lista única.
+- Todos os 437 movimentos de 7 dias tinham `nCodCC`; 372 tinham data de pagamento.
+
+**O que o movimento não traz e de onde vem:**
+
+| Falta no movimento | Fonte |
+|--------------------|-------|
+| Nome do fornecedor/cliente | `ListarClientes`, pelo `nCodCliente` |
+| Nome da categoria | `ListarCategorias`, pelo `cCodCateg` |
+| Nome da conta corrente e se entra no fluxo | `ListarContasCorrentes`: `descricao` e **`nao_fluxo`** (conta marcada para ficar fora do fluxo de caixa) |
+| Rateio em várias categorias | Só no `ListarContasPagar`/`Receber` (lista `categorias`). O movimento traz uma categoria só |
+| Data/hora de alteração | Não vem no movimento (só `dDtRegistro`). O incremental usa o filtro `dDtAltDe`, e a gravação é *upsert* |
+
+**Cuidados para as tabelas:**
+
+- **Valores chegam como número JSON**, inteiro quando redondo e decimal quando não (no 1º registro vieram como `int`). Gravar em `DecimalField`, convertendo com `Decimal(str(valor))`, nunca `float`.
+- **Saldos (`ListarExtrato`):** `nSaldoAtual`, `nSaldoAtualPrevisto`, `nSaldoAnterior`, `nSaldoAnteriorPrevisto`, `nSaldoConciliado`, `nSaldoDisponivel`, `nSaldoProvisorio`, mais `nLimiteCreditoTotal`. Uma chamada por conta ativa (9 na Tática).
+
+**Ainda a confirmar antes de fixar a chave única dos movimentos:**
+
+- [ ] `nCodTitulo` se repete dentro do `ListarMovimentos`? (Ex.: título com pagamento parcial ou várias baixas pode virar mais de uma linha.) Se repetir, a chave precisa incluir a baixa.
+- [ ] Quais valores aparecem em `cGrupo`, `cOrigem` e `cTipo` (ex.: lançamento direto em conta corrente, transferência), para separar título de lançamento no fluxo de caixa.
+
 ## Pendências
 
-- [ ] **Teste real com a conta da Tática** (`testar_conta_omie`): tamanho máximo de página, se `dDtAltDe` também cai na regra dos 30 dias, e se `ListarMovimentos` basta para a pagar, a receber e o fluxo de caixa. O formato da chamada já foi confirmado.
+- [x] ~~Teste real com a conta da Tática~~: feito em 2026-11-12 (seção acima).
 - [ ] **Custo por empresa (R$ 49,90/mês por app):** cada cliente cria o próprio app e paga? A Tática absorve? Ou vale buscar a certificação na Omie.Store (isenção, e possivelmente uma instalação mais simples para o cliente)? **Decisão de negócio.**
 - [ ] Lista de eventos e formato do payload dos webhooks: perguntar ao suporte do Omie.
 

@@ -26,7 +26,7 @@ Cada empresa tem o próprio Omie (ver [[Multiempresa]]). A cada rodada, o comand
 
 - **Ponto de corte gravado no banco, por empresa.** Cada rodada bem-sucedida registra até quando sincronizou. Uma rodada que falha não avança o ponto de corte (RNF-11).
 - **Sem sobreposição.** Um lock no Postgres (por exemplo, `pg_try_advisory_lock`) garante que, se uma rodada ainda estiver em andamento, a próxima saia sem fazer nada (RNF-10).
-- **Limite de requisições do Omie.** Paginação e nova tentativa com espera quando o Omie limitar (RNF-09). O limite é por conta (app_key), então empresas diferentes não disputam a mesma cota. A confirmar na documentação do Omie.
+- **Limite de requisições do Omie.** Paginação (100 por página, confirmado) e espera quando o Omie limitar (RNF-09). O teto de 960/min é **por IP**, compartilhado por todas as empresas; o de 240/min é por IP + app_key + método (ver "Limites do Omie" abaixo).
 - **Registro de cada execução.** Início, fim, quantidade de registros por entidade e o erro, se houver. É a base do "atualizado há X min" (RF-04) e do monitoramento (RNF-12).
 
 ## Limites do Omie que moldam a sincronização
