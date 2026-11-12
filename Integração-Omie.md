@@ -122,10 +122,35 @@ Saída do `testar_conta_omie --empresa-id 1`, rodado pelo usuário. Só contagen
 - **Valores chegam como número JSON**, inteiro quando redondo e decimal quando não (no 1º registro vieram como `int`). Gravar em `DecimalField`, convertendo com `Decimal(str(valor))`, nunca `float`.
 - **Saldos (`ListarExtrato`):** `nSaldoAtual`, `nSaldoAtualPrevisto`, `nSaldoAnterior`, `nSaldoAnteriorPrevisto`, `nSaldoConciliado`, `nSaldoDisponivel`, `nSaldoProvisorio`, mais `nLimiteCreditoTotal`. Uma chamada por conta ativa (9 na Tática).
 
-**Ainda a confirmar antes de fixar a chave única dos movimentos:**
+### Etapa 8: tipos de linha e chave única (2026-11-12)
 
-- [ ] `nCodTitulo` se repete dentro do `ListarMovimentos`? (Ex.: título com pagamento parcial ou várias baixas pode virar mais de uma linha.) Se repetir, a chave precisa incluir a baixa.
-- [ ] Quais valores aparecem em `cGrupo`, `cOrigem` e `cTipo` (ex.: lançamento direto em conta corrente, transferência), para separar título de lançamento no fluxo de caixa.
+Sobre os 7.155 movimentos alterados em 90 dias. **O `ListarMovimentos` mistura três tipos de linha**, separados por `cGrupo`:
+
+| `cGrupo` | Linhas | O que é (deduzido das contagens) | `nCodTitulo` | Valor em |
+|----------|--------|----------------------------------|--------------|----------|
+| `CONTA_A_PAGAR` / `CONTA_A_RECEBER` | 742 / 1.109 | **O título** (a conta a pagar/receber em si) | sempre | `nValorTitulo`, `nValPago`, `nValAberto` |
+| `CONTA_CORRENTE_PAG` / `CONTA_CORRENTE_REC` | 1.679 / 1.082 | **O que passou na conta corrente:** baixas de títulos (`cOrigem` BAXP/BAXR), lançamentos direto no extrato (EXTP/EXTR) e transferências entre contas (TRAP/TRAR) | só nas baixas | `nValPago` (`nValorTitulo` vazio) |
+| `PREVISAO_CONTRATO` | 2.543 (todas R) | **Previsão de recebimento de contrato** (faturamento recorrente) | sim | `nValorTitulo` (`nValPago` vazio) |
+
+Evidências (as contagens batem exatamente):
+
+- As 1.284 linhas sem `nCodTitulo` = EXTP 979 + EXTR 99 + TRAP 103 + TRAR 103.
+- `nValorTitulo` vazio em 2.761 linhas = todas as `CONTA_CORRENTE_*`; `nValPago` vazio em 2.543 = todas as `PREVISAO_CONTRATO`; `nValAberto` preenchido em 1.851 = todas as `CONTA_A_*`.
+- Os títulos repetidos aparecem como `CONTA_A_PAGAR` 577 + `CONTA_CORRENTE_PAG` 597 e `CONTA_A_RECEBER` 879 + `CONTA_CORRENTE_REC` 880: **um título pago aparece uma vez como título e uma vez por baixa.** Máximo de 5 linhas por título.
+- Valores vêm como `int`, `float` ou `null`, misturados: confirma `Decimal(str(valor))` e campo anulável.
+
+**Consequência para o dashboard: somar todas as linhas conta o mesmo dinheiro duas vezes** (o título pago e a baixa dele). Proposta:
+
+| Tela | Linhas usadas |
+|------|---------------|
+| Contas a pagar / a receber (RF-01/02) | `CONTA_A_*` (situação, vencimento, valor, em aberto) |
+| Fluxo de caixa **realizado** (RF-03) | `CONTA_CORRENTE_*`: o que de fato entrou e saiu do banco, inclusive lançamentos sem título. Fora as contas com `nao_fluxo`; transferências entre contas próprias se anulam no consolidado |
+| Fluxo de caixa **previsto** (RF-03) | `CONTA_A_*` em aberto + `PREVISAO_CONTRATO` |
+
+**Chave única:** nenhuma combinação testada serve. `nCodTitulo + cGrupo` ainda colide em 1.322 linhas: as 1.284 sem título (lançamentos e transferências) mais 38 (provavelmente mais de uma baixa do mesmo título no mesmo grupo). Falta o id próprio da baixa/lançamento, que não estava na estrutura da etapa 3 porque ela mostra só os campos do 1º movimento.
+
+- [ ] **Etapa 9 do `testar_conta_omie`:** campos presentes em cada `cGrupo` e qual campo `nCod*` identifica a linha sem colidir. Define a chave única.
+- [ ] Uma `PREVISAO_CONTRATO` some quando o contrato é faturado e vira `CONTA_A_RECEBER`, ou as duas convivem? Se convivem, o previsto conta duas vezes. A etapa 9 mostra quantos `nCodTitulo` das previsões também existem em `CONTA_A_*`.
 
 ## Pendências
 
