@@ -21,7 +21,7 @@ O que falta construir no **dashboard-financeiro**, em ordem, com status, dono e 
 |---|------|--------|------|------------|------|
 | 1.1 | Cliente HTTP, classificação de erros, trava de taxa, comando `testar_conta_omie` | ⏳ PR #4 aguardando revisão | Levi | — | [[Integração Omie]] |
 | 1.2 | Teste real com a conta da Tática (etapas 1 a 8) | ✅ D-34 | Levi | — | [[Integração Omie]] |
-| 1.3 | Etapa 9 do teste: campos e identificador por `cGrupo` (código pronto, sem commit) | ⏳ rodar e colar a saída | Levi | 1.2 | [[Integração Omie]], seção "Etapa 8" |
+| 1.3 | Etapas 9 e 10 do teste: identificador por `cGrupo` (✅ etapa 9), chave da conta corrente, baixa em lote e previsões (etapa 10; código pronto, sem commit) | ⏳ rodar a etapa 10 e colar a saída | Levi | 1.2 | [[Integração Omie]], seções "Etapa 9" e "Etapa 8" |
 | 1.4 | Fixar a chave única dos movimentos e a regra da `PREVISAO_CONTRATO` (convive com o título ou some?) | ⬜ | Tech lead | 1.3 | [[Integração Omie]] |
 | 1.5 | **Decisão:** aprovar a proposta de uso (`ListarMovimentos` como fonte, `ListarExtrato` para saldos, cadastros diários, incremental por dia com upsert) | ⏳ | Levi | 1.2 | [[Integração Omie]], "Proposta de uso" |
 | 1.6 | **Decisão de negócio:** custo de R$ 49,90/mês por app de cada empresa, ou certificação na Omie.Store. Não trava o desenvolvimento; trava a entrada de clientes | ⏳ | Levi | — | [[Integração Omie]], "Pendências" |

@@ -149,8 +149,26 @@ Evidências (as contagens batem exatamente):
 
 **Chave única:** nenhuma combinação testada serve. `nCodTitulo + cGrupo` ainda colide em 1.322 linhas: as 1.284 sem título (lançamentos e transferências) mais 38 (provavelmente mais de uma baixa do mesmo título no mesmo grupo). Falta o id próprio da baixa/lançamento, que não estava na estrutura da etapa 3 porque ela mostra só os campos do 1º movimento.
 
-- [ ] **Etapa 9 do `testar_conta_omie`:** campos presentes em cada `cGrupo` e qual campo `nCod*` identifica a linha sem colidir. Define a chave única.
-- [ ] Uma `PREVISAO_CONTRATO` some quando o contrato é faturado e vira `CONTA_A_RECEBER`, ou as duas convivem? Se convivem, o previsto conta duas vezes. A etapa 9 mostra quantos `nCodTitulo` das previsões também existem em `CONTA_A_*`.
+### Etapa 9: identificador de cada tipo de linha (2026-11-18)
+
+A etapa 3 mostrava só os campos do 1º movimento. A etapa 9 juntou os campos de **todas** as linhas de cada `cGrupo`:
+
+| `cGrupo` | Identificador sem colisão | Campos próprios | Ligação |
+|----------|---------------------------|-----------------|---------|
+| `CONTA_A_PAGAR` / `_RECEBER` | **`nCodTitulo`** (0 colisões em 735 e 1.050) | `nValAberto`, `nValPago`, `cNumParcela`, `nCodCtr`/`nCodNF`/`nCodOS` (a receber) | — |
+| `CONTA_CORRENTE_PAG` / `_REC` | **Nenhum campo sozinho.** `nCodBaixa` não colide, mas só existe nas baixas de título (584 de 1.652; 860 de 1.041). `nCodMovCC` existe em quase todas, mas colide (127; 16) | `nCodMovCC`, `nValorMovCC`, `nCodBaixa`, `dDtConcilia`, `dDtCredito` | `nCodTitulo` da baixa → título: **100%** dos títulos citados existem em `CONTA_A_*` (565 de 565; 859 de 859) |
+| `PREVISAO_CONTRATO` | **`nCodTitulo`** (0 colisões em 2.543) | `nCodCtr`, `cNumCtr`, `cNumParcela`; valor em `nValorTitulo`/`nValLiquido` (159 sem valor) | Nenhum `nCodTitulo` em comum com `CONTA_A_*`; a ligação possível é pelo contrato (`nCodCtr`) |
+
+**Leituras (a confirmar na etapa 10):**
+
+- Confirmado: **o título pago aparece de novo como baixa na conta corrente.** Somar os dois conta o dinheiro duas vezes.
+- Títulos com mais de uma baixa: 19 a pagar e 1 a receber (pagamento parcial). Por isso `nCodTitulo` não serve de chave na conta corrente.
+- `nCodMovCC` repetido sugere **baixa em lote**: um único movimento bancário (`nValorMovCC`) pagando vários títulos, cada um com o próprio `nCodBaixa` e `nValPago`. Se for isso, o fluxo realizado soma `nValPago`, nunca `nValorMovCC`.
+- 5 linhas de `CONTA_CORRENTE_PAG` não têm `nCodMovCC` nem valor.
+
+**Chave proposta para a conta corrente:** `empresa_id + cGrupo + (nCodBaixa quando houver, senão nCodMovCC)`.
+
+- [ ] **Etapa 10 do `testar_conta_omie`:** confirmar a chave proposta (0 colisões), a hipótese de baixa em lote (soma dos `nValPago` = `nValorMovCC`), o que são as 5 linhas sem `nCodMovCC`, e se a `PREVISAO_CONTRATO` convive com o título já faturado do mesmo contrato e mês (se conviver, o previsto conta duas vezes).
 
 ## Pendências
 
