@@ -15,13 +15,13 @@ O que falta construir no **dashboard-financeiro**, em ordem, com status, dono e 
 | 0.2 | Estrutura multiempresa: `ModeloDaEmpresa`, trava de empresa nas views, `ContaOmie` com credenciais cifradas, comandos de cadastro e rotação de chave | ✅ PR #3 | Tech lead | [[Multiempresa]] |
 | 0.3 | Ambiente local (Docker: Postgres 5436, API 8001) | ✅ PR #1 | Tech lead | [[Banco de Dados]] |
 
-## Etapa 1: Integração com o Omie 🔄 (falta: PR #5)
+## Etapa 1: Integração com o Omie ✅
 
 | # | Item | Status | Dono | Depende de | Onde |
 |---|------|--------|------|------------|------|
 | 1.1 | Cliente HTTP, classificação de erros, trava de taxa, comando `testar_conta_omie` | ✅ PR #4 (mergeado 2026-11-18) | Tech lead | — | [[Integração Omie]] |
 | 1.2 | Teste real com a conta da Tática (etapas 1 a 8) | ✅ D-34 | Levi | — | [[Integração Omie]] |
-| 1.3 | Etapas 8 a 10 do teste real: tipos de linha, identificadores, baixa em lote, previsões | ⏳ D-36 fechada; código das etapas 9 e 10 no PR #5, aguardando revisão | Levi | 1.2 | [[Integração Omie]] |
+| 1.3 | Etapas 8 a 10 do teste real: tipos de linha, identificadores, baixa em lote, previsões | ✅ D-36, PR #5 | Levi | 1.2 | [[Integração Omie]] |
 | 1.4 | Chaves únicas e regras de cálculo (dupla contagem, baixa em lote, previsão velha) | ✅ D-36 | Tech lead | 1.3 | [[Integração Omie]], "Regras fixadas pelo teste real" |
 | 1.5 | **Decisão:** proposta de uso do Omie (`ListarMovimentos` como fonte, `ListarExtrato` para saldos, cadastros diários, incremental por dia com upsert) | ✅ D-37 | Levi | 1.2 | [[Integração Omie]], "Uso aprovado" |
 | 1.6 | **Decisão de negócio:** custo de R$ 49,90/mês por app de cada empresa, ou certificação na Omie.Store. Não trava o desenvolvimento; trava a entrada de clientes | ⏳ | Levi | — | [[Integração Omie]], "Pendências" |
@@ -32,10 +32,10 @@ Depende de 1.4 e 1.5 (✅). Toda tabela herda `ModeloDaEmpresa`, com unicidade c
 
 | # | Item | Status | Dono | Onde |
 |---|------|--------|------|------|
-| 2.1 | Duas tabelas: `financeiro_titulos` (a pagar, a receber, previsões) e `financeiro_lancamentos_conta` (conta corrente), com conversão das linhas do Omie e regra da previsão velha | ⏳ PR #6 aguardando revisão | Tech lead | [[Banco de Dados]] |
-| 2.2 | Cadastros: contas correntes (com `nao_fluxo`), categorias, clientes/fornecedores | ⬜ | Tech lead | [[Banco de Dados]] |
-| 2.3 | Saldos por conta corrente | ⬜ | Tech lead | [[Banco de Dados]] |
-| 2.4 | Registro de execuções da sincronização e ponto de corte por empresa | ⬜ | Tech lead | [[Sincronização]] |
+| 2.1 | Duas tabelas: `financeiro_titulos` (a pagar, a receber, previsões) e `financeiro_lancamentos_conta` (conta corrente), com conversão das linhas do Omie e regra da previsão velha | ✅ PR #6 | Tech lead | [[Banco de Dados]] |
+| 2.2 | Cadastros: contas correntes (com `nao_fluxo`), categorias, clientes/fornecedores, sem dados pessoais (D-38) | ⏳ PR #7 aguardando revisão; rodar a etapa 11 do teste | Tech lead / Levi | [[Banco de Dados]] |
+| 2.3 | Saldos por conta corrente, um por dia | ⏳ PR #7 | Tech lead | [[Banco de Dados]] |
+| 2.4 | Registro de execuções da sincronização e ponto de corte por empresa | ⏳ PR #7 | Tech lead | [[Sincronização]] |
 
 ## Etapa 3: Sincronização ⬜
 

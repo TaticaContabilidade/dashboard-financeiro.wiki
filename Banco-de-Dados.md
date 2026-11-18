@@ -43,6 +43,11 @@ Postgres 16 via `docker compose`, em **`localhost:5436`** (D-28). O forms-meta j
 | `omie_contas` | `ContaOmie` | Uma conta Omie por empresa, com credenciais cifradas | `empresa_id` | Sincronização |
 | `financeiro_titulos` | `Titulo` | Contas a pagar, a receber e previsões de contrato (`tipo`) | `empresa_id + tipo + codigo_titulo` | Contas a pagar/receber e fluxo **previsto** |
 | `financeiro_lancamentos_conta` | `LancamentoConta` | O que passou na conta corrente: baixas, lançamentos diretos, transferências | `empresa_id + natureza + codigo_movimento + codigo_baixa` (0 quando ausente; pelo menos um dos dois) | Fluxo **realizado** |
+| `financeiro_contas_correntes` | `ContaCorrente` | Contas correntes/caixas; `fora_do_fluxo` (do `nao_fluxo`) tira a conta do fluxo de caixa | `empresa_id + codigo` | Nome da conta, filtro do fluxo |
+| `financeiro_categorias` | `Categoria` | Categorias (código texto, ex.: `2.01.03`), receita/despesa, categoria superior | `empresa_id + codigo` | Nome da categoria |
+| `financeiro_clientes_fornecedores` | `ClienteFornecedor` | Razão social, nome fantasia, ativo | `empresa_id + codigo` | Nome do fornecedor/cliente |
+| `financeiro_saldos` | `SaldoConta` | Saldos do `ListarExtrato`, **uma linha por conta por dia** (o dia de hoje é regravado a cada rodada; os anteriores ficam como histórico) | `empresa_id + codigo_conta_corrente + data` | Saldo atual e histórico |
+| `omie_execucoes` | `ExecucaoSincronizacao` | Cada rodada da sincronização de uma empresa: tipo, situação, período pedido, contagens, erro | — | Ponto de corte, "atualizado há X min", monitoramento |
 
 **Por que duas tabelas (D-37):** o `ListarMovimentos` mistura o título e a baixa dele. Separadas, cada tela consulta a sua e não soma o mesmo dinheiro duas vezes. As regras de cálculo estão em [[Integração Omie]], "Regras fixadas pelo teste real".
 
@@ -53,4 +58,5 @@ Postgres 16 via `docker compose`, em **`localhost:5436`** (D-28). O forms-meta j
 - Previsões entram no previsto só por `Titulo.objects.previsoes_validas()`, que ignora a previsão já faturada.
 - A conversão de uma linha do Omie para a tabela fica em `apps/omie/conversao.py`.
 
-- [ ] Cadastros (contas correntes, categorias, clientes/fornecedores), saldos e execuções da sincronização: próximas tabelas (backlog 2.2 a 2.4).
+- **Minimização (D-38):** os cadastros guardam só o necessário para mostrar nomes. CPF/CNPJ, endereço, telefone, e-mail, agência e número de conta que o Omie devolve são descartados na conversão, antes de gravar.
+- [ ] Confirmar com a etapa 11 do `testar_conta_omie` os nomes dos campos de categoria e de cliente/fornecedor (vieram só da documentação).
