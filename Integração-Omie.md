@@ -168,7 +168,31 @@ A etapa 3 mostrava só os campos do 1º movimento. A etapa 9 juntou os campos de
 
 **Chave proposta para a conta corrente:** `empresa_id + cGrupo + (nCodBaixa quando houver, senão nCodMovCC)`.
 
-- [ ] **Etapa 10 do `testar_conta_omie`:** confirmar a chave proposta (0 colisões), a hipótese de baixa em lote (soma dos `nValPago` = `nValorMovCC`), o que são as 5 linhas sem `nCodMovCC`, e se a `PREVISAO_CONTRATO` convive com o título já faturado do mesmo contrato e mês (se conviver, o previsto conta duas vezes).
+### Etapa 10: chave da conta corrente, baixa em lote e previsões (2026-11-18)
+
+| Hipótese | Resultado |
+|----------|-----------|
+| Chave `empresa_id + cGrupo + nCodMovCC + nCodBaixa` (ausente = 0) | ✅ **0 colisões** em 2.692 linhas de conta corrente |
+| Baixa em lote: um `nCodMovCC` pagando vários títulos | ✅ **34 de 34** grupos repetidos: todas as linhas são baixas, o `nValorMovCC` é o mesmo em todas e **a soma dos `nValPago` = `nValorMovCC`** |
+| Linha única no movimento: `nValPago` = `nValorMovCC` | ✅ 2.544 de 2.544 |
+| As 5 linhas sem `nCodMovCC` | São baixas (`nCodBaixa`) sem movimento bancário e sem valor (`cOrigem` MANP 2, RPTP 3). Gravadas, somam zero no fluxo |
+| A previsão convive com o título faturado? | **Não.** Todas as 2.543 têm status `PREVISAO`, 2.542 vencem hoje ou no futuro, e **nenhuma** tem título a receber do mesmo contrato no mesmo mês. Ao faturar, o Omie troca a previsão pelo título. (A coincidência de `cNumParcela`, 2.325, não serve: a numeração da parcela se repete a cada ciclo do contrato) |
+
+## Regras fixadas pelo teste real (D-36)
+
+**Chaves únicas** (sempre com `empresa_id`):
+
+| Linhas | Chave |
+|--------|-------|
+| Títulos (`CONTA_A_*`) e previsões (`PREVISAO_CONTRATO`) | `cGrupo + nCodTitulo` |
+| Conta corrente (`CONTA_CORRENTE_*`) | `cGrupo + nCodMovCC + nCodBaixa` (ausente = 0) |
+
+**Cálculos** (sempre no servidor):
+
+- **Contas a pagar/receber:** só títulos (`CONTA_A_*`).
+- **Fluxo realizado:** só conta corrente, somando **`nValPago`**. Nunca `nValorMovCC`, que se repete em cada baixa do lote: somá-lo multiplicaria o pagamento. Contas com `nao_fluxo` ficam fora; transferências entre contas próprias (TRAP/TRAR) se anulam no consolidado.
+- **Fluxo previsto:** títulos em aberto (`nValAberto`) + previsões de contrato (`nValorTitulo`; 159 vêm sem valor e contam zero).
+- **Proteção contra previsão velha:** o incremental por alteração **não vê exclusões**. Quando a previsão é faturada, ela some do Omie, mas continuaria no nosso banco até a reconciliação diária. Para o previsto não contar duas vezes nesse intervalo, **uma previsão é ignorada no cálculo se já existir título a receber do mesmo contrato (`nCodCtr`) no mesmo mês de vencimento.** A reconciliação diária apaga as previsões que sumiram.
 
 ## Pendências
 
