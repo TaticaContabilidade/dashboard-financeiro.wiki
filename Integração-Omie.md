@@ -183,7 +183,8 @@ A etapa 3 mostrava só os campos do 1º movimento. A etapa 9 juntou os campos de
 - **Conversão confirmada:** contas correntes 13 de 13, categorias 280 de 280 e amostra de 50 clientes 50 de 50, sem nenhuma linha ignorada. Os nomes de campo da documentação (`codigo`, `descricao`, `categoria_superior`, `codigo_cliente_omie`, `razao_social`, `nome_fantasia`, `inativo`) existem.
 - **O cadastro de clientes traz `cnpj_cpf`, `pessoa_fisica`, endereço, inscrições e `dadosBancarios`:** a D-38 (não guardar) se aplica de fato. 1.501 clientes/fornecedores na Tática.
 - **`nao_fluxo = S` em 11 das 13 contas.** Usar a marcação como filtro esvaziaria o fluxo de caixa, então o significado não é o que supusemos ou a configuração da Tática é atípica.
-- [ ] Medir quantos lançamentos caem em contas `nao_fluxo` (a etapa 11 passou a contar) e conferir no Omie o que a opção significa na tela de contas correntes. **Até lá, o fluxo realizado não filtra por `nao_fluxo`.**
+- **Medição (2026-11-18):** as 2 contas ativas **no fluxo** têm 2.433 dos 2.692 lançamentos de 90 dias (90%); as 7 ativas **fora do fluxo** têm 259 (10%); as 4 inativas, nenhum. A marcação parece coerente ("contas auxiliares fora do fluxo"), e não um erro de interpretação.
+- [ ] **Decisão do usuário:** confirmar no Omie quais são as 7 contas ativas fora do fluxo e se devem mesmo ficar fora. Recomendação do tech lead: seguir o Omie (o dashboard bate com o fluxo de caixa do próprio Omie), com opção de incluir essas contas desligada por padrão. **Até lá, o fluxo realizado não filtra por `nao_fluxo`.**
 
 ## Regras fixadas pelo teste real (D-36)
 

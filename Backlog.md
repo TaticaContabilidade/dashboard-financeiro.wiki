@@ -56,6 +56,7 @@ Depende da etapa 3. Toda view usa `EscopoEmpresaMixin` e ganha teste de vazament
 | # | Item | Requisito | Status | Dono | Onde |
 |---|------|-----------|--------|------|------|
 | 4.1 | **Detalhar:** filtros e colunas das contas a pagar/receber; granularidade do fluxo de caixa (dia, semana ou mês) e saldo por conta | RF-01 a RF-03 | ⏳ | Levi | [[Requisitos Funcionais]] |
+| 4.1b | **Decidir:** contas marcadas `nao_fluxo` no Omie (7 ativas na Tática, 10% dos lançamentos) ficam fora do fluxo realizado? | RF-03 | ⏳ | Levi | [[Integração Omie]], "Etapa 11" |
 | 4.2 | Endpoint de contas a pagar | RF-01 | ⬜ | Tech lead | — |
 | 4.3 | Endpoint de contas a receber | RF-02 | ⬜ | Tech lead | — |
 | 4.4 | Endpoint de fluxo de caixa: realizado pelas linhas de conta corrente, previsto pelos títulos em aberto + previsões; **sem contar o mesmo dinheiro duas vezes** | RF-03 | ⬜ | Tech lead | [[Integração Omie]], "Etapa 8" |
