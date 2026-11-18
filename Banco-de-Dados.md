@@ -59,4 +59,4 @@ Postgres 16 via `docker compose`, em **`localhost:5436`** (D-28). O forms-meta j
 - A conversão de uma linha do Omie para a tabela fica em `apps/omie/conversao.py`.
 
 - **Minimização (D-38):** os cadastros guardam só o necessário para mostrar nomes. CPF/CNPJ, endereço, telefone, e-mail, agência e número de conta que o Omie devolve são descartados na conversão, antes de gravar.
-- [ ] Confirmar com a etapa 11 do `testar_conta_omie` os nomes dos campos de categoria e de cliente/fornecedor (vieram só da documentação).
+- Nomes dos campos de categoria e de cliente/fornecedor confirmados pela etapa 11 (2026-11-18). O significado de `fora_do_fluxo` (`nao_fluxo`) ainda está em aberto: ver [[Integração Omie]], "Etapa 11".
