@@ -33,5 +33,24 @@ Postgres 16 via `docker compose`, em **`localhost:5436`** (D-28). O forms-meta j
 ## Modelo de dados
 
 - **Toda tabela financeira tem `empresa_id`** (herda de `ModeloDaEmpresa`), indexado e sem FK, porque as empresas moram no banco do forms-meta. Unicidade sempre composta com a empresa. Ver [[Multiempresa]].
-- **Tabelas existentes:** `omie_contas` (uma conta Omie por empresa, com credenciais cifradas).
-- [ ] Tabelas de contas a pagar, contas a receber e movimentos: definir junto com o mapeamento dos endpoints do Omie (ver [[Integração Omie]]).
+- **Sem FK entre tabelas do Omie.** A sincronização grava na ordem em que o Omie devolve, e um lançamento pode chegar antes do título dele. A ligação é pelo código do Omie.
+- **Valores** em `DecimalField(15, 2)`. Nulo quer dizer "o Omie não informou", diferente de zero.
+
+### Tabelas
+
+| Tabela | Model | O que guarda | Chave única | Base de |
+|--------|-------|--------------|-------------|---------|
+| `omie_contas` | `ContaOmie` | Uma conta Omie por empresa, com credenciais cifradas | `empresa_id` | Sincronização |
+| `financeiro_titulos` | `Titulo` | Contas a pagar, a receber e previsões de contrato (`tipo`) | `empresa_id + tipo + codigo_titulo` | Contas a pagar/receber e fluxo **previsto** |
+| `financeiro_lancamentos_conta` | `LancamentoConta` | O que passou na conta corrente: baixas, lançamentos diretos, transferências | `empresa_id + natureza + codigo_movimento + codigo_baixa` (0 quando ausente; pelo menos um dos dois) | Fluxo **realizado** |
+
+**Por que duas tabelas (D-37):** o `ListarMovimentos` mistura o título e a baixa dele. Separadas, cada tela consulta a sua e não soma o mesmo dinheiro duas vezes. As regras de cálculo estão em [[Integração Omie]], "Regras fixadas pelo teste real".
+
+**Cuidados no código:**
+
+- `LancamentoConta.valor` (`nValPago`) é o que o fluxo realizado soma. `valor_movimento` (`nValorMovCC`) se repete em cada baixa de um lote e **nunca** é somado.
+- `Titulo.valor_pago` não entra no fluxo realizado (o pagamento já está no lançamento).
+- Previsões entram no previsto só por `Titulo.objects.previsoes_validas()`, que ignora a previsão já faturada.
+- A conversão de uma linha do Omie para a tabela fica em `apps/omie/conversao.py`.
+
+- [ ] Cadastros (contas correntes, categorias, clientes/fornecedores), saldos e execuções da sincronização: próximas tabelas (backlog 2.2 a 2.4).
