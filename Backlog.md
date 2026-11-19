@@ -26,28 +26,28 @@ O que falta construir no **dashboard-financeiro**, em ordem, com status, dono e 
 | 1.5 | **Decisão:** proposta de uso do Omie (`ListarMovimentos` como fonte, `ListarExtrato` para saldos, cadastros diários, incremental por dia com upsert) | ✅ D-37 | Levi | 1.2 | [[Integração Omie]], "Uso aprovado" |
 | 1.6 | **Decisão de negócio:** custo de R$ 49,90/mês por app de cada empresa, ou certificação na Omie.Store. Não trava o desenvolvimento; trava a entrada de clientes | ⏳ | Levi | — | [[Integração Omie]], "Pendências" |
 
-## Etapa 2: Tabelas 🔄
+## Etapa 2: Tabelas ✅
 
 Depende de 1.4 e 1.5 (✅). Toda tabela herda `ModeloDaEmpresa`, com unicidade composta com `empresa_id` (D-32).
 
 | # | Item | Status | Dono | Onde |
 |---|------|--------|------|------|
 | 2.1 | Duas tabelas: `financeiro_titulos` (a pagar, a receber, previsões) e `financeiro_lancamentos_conta` (conta corrente), com conversão das linhas do Omie e regra da previsão velha | ✅ PR #6 | Tech lead | [[Banco de Dados]] |
-| 2.2 | Cadastros: contas correntes (com `nao_fluxo`), categorias, clientes/fornecedores, sem dados pessoais (D-38) | ⏳ PR #7 aguardando revisão; rodar a etapa 11 do teste | Tech lead / Levi | [[Banco de Dados]] |
-| 2.3 | Saldos por conta corrente, um por dia | ⏳ PR #7 | Tech lead | [[Banco de Dados]] |
-| 2.4 | Registro de execuções da sincronização e ponto de corte por empresa | ⏳ PR #7 | Tech lead | [[Sincronização]] |
+| 2.2 | Cadastros: contas correntes (com `nao_fluxo`), categorias, clientes/fornecedores, sem dados pessoais (D-38) | ✅ PR #7 | Tech lead / Levi | [[Banco de Dados]] |
+| 2.3 | Saldos por conta corrente, um por dia | ✅ PR #7 | Tech lead | [[Banco de Dados]] |
+| 2.4 | Registro de execuções da sincronização e ponto de corte por empresa | ✅ PR #7 | Tech lead | [[Sincronização]] |
 
-## Etapa 3: Sincronização ⬜
+## Etapa 3: Sincronização 🔄
 
 Depende da etapa 2.
 
 | # | Item | Requisito | Status | Dono | Onde |
 |---|------|-----------|--------|------|------|
-| 3.1 | Comando por empresa, com lock próprio (advisory lock) e falha de uma empresa sem parar as outras | RNF-10 | ⬜ | Tech lead | [[Sincronização]] |
-| 3.2 | Incremental a cada ~5 min (alterados de ontem até hoje, upsert) | RF-06, RNF-08 | ⬜ | Tech lead | [[Sincronização]] |
-| 3.3 | Reconciliação diária: relê tudo, captura exclusões, atualiza cadastros e saldos | RF-07 | ⬜ | Tech lead | [[Sincronização]] |
-| 3.4 | Suspender a empresa em erro de credencial/bloqueio; não avançar o ponto de corte em falha | RNF-09, RNF-11 | ⬜ | Tech lead | [[Sincronização]] |
-| 3.5 | Registro de cada execução (início, fim, contagens, erro) | RNF-12, RF-04 | ⬜ | Tech lead | [[Sincronização]] |
+| 3.1 | Comando por empresa, com lock próprio (advisory lock) e falha de uma empresa sem parar as outras | RNF-10 | ⏳ PR #8 aguardando revisão | Tech lead | [[Sincronização]] |
+| 3.2 | Incremental a cada ~5 min (alterados de ontem até hoje, upsert) | RF-06, RNF-08 | ⏳ PR #8 aguardando revisão | Tech lead | [[Sincronização]] |
+| 3.3 | Reconciliação diária: relê tudo, captura exclusões, atualiza cadastros e saldos | RF-07 | ⏳ PR #8 aguardando revisão | Tech lead | [[Sincronização]] |
+| 3.4 | Suspender a empresa em erro de credencial/bloqueio; não avançar o ponto de corte em falha | RNF-09, RNF-11 | ⏳ PR #8 aguardando revisão | Tech lead | [[Sincronização]] |
+| 3.5 | Registro de cada execução (início, fim, contagens, erro) | RNF-12, RF-04 | ⏳ PR #8 aguardando revisão | Tech lead | [[Sincronização]] |
 
 ## Etapa 4: API do dashboard ⬜
 
