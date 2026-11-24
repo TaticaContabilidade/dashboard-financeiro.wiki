@@ -57,11 +57,11 @@ Depende da etapa 3. Toda view usa `EscopoEmpresaMixin` e ganha teste de vazament
 |---|------|-----------|--------|------|------|
 | 4.1 | Filtros e colunas das contas a pagar/receber; granularidade do fluxo de caixa. **Definidos provisoriamente pelo desenvolvimento (D-40)**; o ajuste fino fica para a revisão com o setor financeiro | RF-01 a RF-03 | ✅ provisório (D-40) | Levi | [[API do Dashboard]], "Para revisar com o setor financeiro" |
 | 4.1b | **Decidir:** contas marcadas `nao_fluxo` no Omie (7 ativas na Tática, 10% dos lançamentos) ficam fora do fluxo realizado? | RF-03 | ⏳ | Levi | [[Integração Omie]], "Etapa 11" |
-| 4.2 | Endpoint de contas a pagar | RF-01 | ⏳ PR #9 aguardando revisão | Tech lead | [[API do Dashboard]] |
-| 4.3 | Endpoint de contas a receber | RF-02 | ⏳ PR #9 aguardando revisão | Tech lead | [[API do Dashboard]] |
-| 4.4 | Endpoint de fluxo de caixa: realizado pelas linhas de conta corrente, previsto pelos títulos em aberto + previsões; **sem contar o mesmo dinheiro duas vezes** | RF-03 | ⏳ PR #9 aguardando revisão | Tech lead | [[API do Dashboard]] |
-| 4.5 | "Atualizado há X min" | RF-04 | ⏳ PR #9 aguardando revisão | Tech lead | [[API do Dashboard]] |
-| 4.6 | Saldo por conta corrente (a tabela já é preenchida pela sincronização) | RF-03 | ⬜ | Tech lead | [[API do Dashboard]] |
+| 4.2 | Endpoint de contas a pagar | RF-01 | ✅ PR #9 | Tech lead | [[API do Dashboard]] |
+| 4.3 | Endpoint de contas a receber | RF-02 | ✅ PR #9 | Tech lead | [[API do Dashboard]] |
+| 4.4 | Endpoint de fluxo de caixa: realizado pelas linhas de conta corrente, previsto pelos títulos em aberto + previsões; **sem contar o mesmo dinheiro duas vezes** | RF-03 | ✅ PR #9 | Tech lead | [[API do Dashboard]] |
+| 4.5 | "Atualizado há X min" | RF-04 | ✅ PR #9 | Tech lead | [[API do Dashboard]] |
+| 4.6 | Saldo por conta corrente (a tabela já é preenchida pela sincronização) | RF-03 | ⏳ PR #10 aguardando revisão | Tech lead | [[API do Dashboard]] |
 | 4.7 | Revisão das regras provisórias com o setor financeiro | RF-01 a RF-03 | ⬜ | Levi | [[API do Dashboard]], "Para revisar com o setor financeiro" |
 
 ## Etapa 5: Deploy ⬜

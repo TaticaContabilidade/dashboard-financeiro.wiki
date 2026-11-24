@@ -71,6 +71,31 @@ Resposta:
 - `saldo` é entradas − saídas do período, não o saldo bancário.
 - Só aparecem os períodos com algum valor.
 
+## `GET /api/financeiro/saldos/`
+
+| Parâmetro | Valores | Padrão |
+|-----------|---------|--------|
+| `data` | `AAAA-MM-DD` | hoje |
+
+```json
+{
+  "data": "2026-11-24",
+  "contas": [{
+    "codigo": 123, "descricao": "Banco A", "tipo": "CC", "ativa": true, "fora_do_fluxo": false,
+    "data_saldo": "2026-11-24",
+    "saldo_atual": "1500.50", "saldo_conciliado": "1450.00", "saldo_disponivel": "1400.00",
+    "saldo_atual_previsto": "1800.00", "limite_credito": null
+  }],
+  "totais": {"saldo_atual": "1700.50", "saldo_atual_no_fluxo": "1500.50"}
+}
+```
+
+- O saldo vem do `ListarExtrato` do Omie. A sincronização grava o saldo **do dia** de cada conta ativa e guarda os dias anteriores como histórico ([[Banco de Dados]]). Para cada conta vale o **último saldo gravado até a data pedida**; `data_saldo` diz de quando ele é, para a tela avisar quando não for do dia.
+- O histórico começa na primeira sincronização (24/11/2026 na Tática): antes disso não há saldo gravado.
+- Lista as contas ativas (com ou sem saldo) e as inativas que tenham saldo até a data. Ordem: ativas primeiro, depois por descrição.
+- Campo que o Omie não informou vem `null`, não zero.
+- **Totais em dois cortes**, porque a regra das contas fora do fluxo ainda não foi decidida (backlog 4.1b): `saldo_atual` soma todas as contas, `saldo_atual_no_fluxo` só as que não estão marcadas `nao_fluxo`. A tela escolhe qual mostrar.
+
 ## `GET /api/financeiro/ultima-atualizacao/`
 
 ```json
@@ -87,5 +112,5 @@ Escolhas provisórias da D-40, a confirmar ou ajustar:
 - [ ] **Transferências entre contas próprias** (`TRAP`/`TRAR`) entram no realizado como entrada e saída. O saldo fica certo, mas entradas e saídas aparecem infladas (1.127 + 1.129 linhas na Tática). Alternativa: tirá-las do fluxo consolidado.
 - [ ] **Contas fora do fluxo** (`nao_fluxo`): ainda entram no realizado. Decisão pendente em [[Integração Omie]], "Etapa 11" (backlog 4.1b).
 - [ ] **Filtros e colunas** das contas a pagar/receber: hoje só período de vencimento e situação. Candidatos: categoria, fornecedor/cliente, conta corrente, período por pagamento ou emissão, busca por documento.
-- [ ] **Saldo por conta corrente** (RF-03): a tabela de saldos já é preenchida pela sincronização; falta o endpoint.
+- [ ] **Saldo por conta corrente:** qual total mostrar (todas as contas ou só as do fluxo) e quais dos saldos do Omie interessam (atual, conciliado, disponível, previsto).
 - [ ] **Situação "vence hoje"**: hoje conta como `a_vencer`; o Omie mostra separado.
