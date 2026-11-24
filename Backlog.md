@@ -62,6 +62,8 @@ Depende da etapa 3. Toda view usa `EscopoEmpresaMixin` e ganha teste de vazament
 | 4.4 | Endpoint de fluxo de caixa: realizado pelas linhas de conta corrente, previsto pelos títulos em aberto + previsões; **sem contar o mesmo dinheiro duas vezes** | RF-03 | ✅ PR #9 | Tech lead | [[API do Dashboard]] |
 | 4.5 | "Atualizado há X min" | RF-04 | ✅ PR #9 | Tech lead | [[API do Dashboard]] |
 | 4.6 | Saldo por conta corrente (a tabela já é preenchida pela sincronização) | RF-03 | ⏳ PR #10 aguardando revisão | Tech lead | [[API do Dashboard]] |
+| 4.8 | Etapa 12 do teste real: medir o rateio de categorias | RF-03 | ⏳ PR #11 aguardando revisão; depois rodar com a conta da Tática | Tech lead / Levi | [[Integração Omie]], "Etapa 12" |
+| 4.9 | Gastos por categoria (`por-categoria/`, `categorias/`, filtro `?categoria=`), D-41 | RF-03 | ⬜ depende do 4.8 | Tech lead | [[API do Dashboard]], "Gastos por categoria" |
 | 4.7 | Revisão das regras provisórias com o setor financeiro | RF-01 a RF-03 | ⬜ | Levi | [[API do Dashboard]], "Para revisar com o setor financeiro" |
 
 ## Etapa 5: Deploy ⬜

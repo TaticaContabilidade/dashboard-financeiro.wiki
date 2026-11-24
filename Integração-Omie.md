@@ -186,6 +186,12 @@ A etapa 3 mostrava só os campos do 1º movimento. A etapa 9 juntou os campos de
 - **Medição (2026-11-18):** as 2 contas ativas **no fluxo** têm 2.433 dos 2.692 lançamentos de 90 dias (90%); as 7 ativas **fora do fluxo** têm 259 (10%); as 4 inativas, nenhum. A marcação parece coerente ("contas auxiliares fora do fluxo"), e não um erro de interpretação.
 - [ ] **Decisão do usuário:** confirmar no Omie quais são as 7 contas ativas fora do fluxo e se devem mesmo ficar fora. Recomendação do tech lead: seguir o Omie (o dashboard bate com o fluxo de caixa do próprio Omie), com opção de incluir essas contas desligada por padrão. **Até lá, o fluxo realizado não filtra por `nao_fluxo`.**
 
+### Etapa 12: rateio de categorias (aguardando execução)
+
+O gráfico de gastos por categoria (D-41) soma os movimentos pela categoria de cada linha, mas o `ListarMovimentos` traz **uma categoria só**; o rateio entre várias só aparece no `ListarContasPagar`/`Receber` (lista `categorias`). A etapa 12 lê todas as contas a pagar e a receber e conta: quantos títulos têm rateio e quanto do valor eles representam, se o rateio atravessa grupos (ex.: `2.03` e `2.04`; rateio dentro do mesmo grupo não muda o total do grupo no gráfico), por ano de vencimento, se a soma das partes fecha com o título, e qual categoria o movimento usa num título rateado.
+
+- [ ] Rodar a etapa 12 com a conta da Tática (`testar_conta_omie --empresa-id 1`; a etapa 12 leva alguns minutos) e decidir: rateio raro ou só dentro do mesmo grupo → o gráfico segue com a categoria do movimento; rateio comum entre grupos → proposta de sincronizar o rateio e dividir cada pagamento na proporção.
+
 ## Regras fixadas pelo teste real (D-36)
 
 **Chaves únicas** (sempre com `empresa_id`):

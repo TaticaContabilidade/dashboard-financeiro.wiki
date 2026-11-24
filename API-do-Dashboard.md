@@ -104,6 +104,18 @@ Resposta:
 
 A última execução **bem-sucedida** da sincronização da empresa ([[Sincronização]]). Sem nenhuma: os dois campos `null`.
 
+## Gastos por categoria (proposta aprovada, D-41; ainda não implementado)
+
+Para o gráfico de gastos/receitas por categoria do frontend:
+
+- **`GET /api/financeiro/fluxo-de-caixa/por-categoria/`** com `data_de`, `data_ate`, `tipo` (`despesas` ou `receitas`) e `base` (`realizado` ou `previsto`). Devolve os grupos de categoria (2º nível do código, ex.: `2.03`) já somados, cada um com as subcategorias, o total e o percentual, do maior para o menor.
+- **Código × descrição:** o código interno do Omie segue um padrão fixo (`1.xx` receitas, `2.xx` despesas, `0.xx` transferências); a numeração que o usuário vê no Omie ("1.1 - Serviços Prestados", "3.1 - Despesas com Pessoal") é o plano de contas escrito **na descrição**. O endpoint agrupa e filtra pelo código e mostra a descrição como está.
+- **Transferências (`0.xx`) ficam fora**: não são gasto nem receita.
+- **Valor líquido de estornos:** dinheiro que voltou numa categoria de despesa é descontado dela.
+- Lançamento com categoria apagada do Omie cai em "Categoria não cadastrada", para o total fechar.
+- Junto: **`GET /api/financeiro/categorias/`** (árvore para o seletor) e o filtro **`?categoria=`** em contas a pagar/receber e fluxo (grupo traz as subcategorias; vários separados por vírgula).
+- Depende da etapa 12 do teste real (rateio), em [[Integração Omie]].
+
 ## Para revisar com o setor financeiro
 
 Escolhas provisórias da D-40, a confirmar ou ajustar:
