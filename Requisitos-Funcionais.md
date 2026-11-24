@@ -9,9 +9,9 @@ Ver também: [[Requisitos Não Funcionais]].
 
 A API fica neste repositório; as telas ficam no forms-meta.
 
-- **RF-01: Contas a pagar.** Listar os títulos a pagar sincronizados do Omie, com fornecedor, categoria, vencimento, valor e situação (a vencer, vencido, pago), e mostrar os totais por situação. Filtros por período e por situação. **(a detalhar: demais filtros e colunas)**
+- **RF-01: Contas a pagar.** Listar os títulos a pagar sincronizados do Omie, com fornecedor, categoria, vencimento, valor e situação (a vencer, vencido, pago), e mostrar os totais por situação. Filtros por período e por situação. Regras provisórias (D-40) e contrato em [[API do Dashboard]]. **(a detalhar com o setor financeiro: demais filtros e colunas)**
 - **RF-02: Contas a receber.** O mesmo que o RF-01, para os títulos a receber, com cliente no lugar de fornecedor. **(a detalhar)**
-- **RF-03: Fluxo de caixa.** Entradas, saídas e saldo por período, separando o realizado do previsto. **(a detalhar: granularidade por dia, semana ou mês; saldo por conta corrente)**
+- **RF-03: Fluxo de caixa.** Entradas, saídas e saldo por período, separando o realizado do previsto. Granularidade por dia, semana ou mês, provisória (D-40), em [[API do Dashboard]]. **(a detalhar: saldo por conta corrente)**
 - **RF-04: Data da última atualização.** O dashboard mostra quando foi a última sincronização bem-sucedida com o Omie, no formato "atualizado há X min".
 - **RF-05: Alteração pelo gerente.** O gerente financeiro pode alterar dados quando a API do Omie permitir. A alteração é gravada no Omie, e não só no nosso banco. Cada operação de escrita é decidida caso a caso antes de implementar (ver [[Integração Omie]]). **(a detalhar: quais operações)**
 

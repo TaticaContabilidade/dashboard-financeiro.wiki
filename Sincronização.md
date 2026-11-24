@@ -43,7 +43,7 @@ Código em `apps/omie/sincronizacao.py` (`Sincronizador`), comando `manage.py si
 
 **Proteção contra exclusão em massa:** se mais de 20% de uma tabela (com 50 linhas ou mais) sumir numa reconciliação, nada é apagado e a execução registra `exclusoes_bloqueadas`. Isso indica leitura incompleta, não exclusão real.
 
-- [ ] Confirmar com a conta da Tática que a carga completa (`dDtAltDe` = 01/01/2000) traz o histórico inteiro: comparar a contagem de títulos com os totais do Omie.
+- [x] Carga completa confirmada com a conta da Tática em 2026-11-24: 15 min, 27.859 títulos (7.516 a pagar, 18.080 a receber, 2.263 previsões), 42.086 lançamentos de conta corrente, 13 contas, 328 categorias, 1.503 clientes/fornecedores. O total a pagar passou dos 7.424 do teste de 12/11, e o usuário conferiu os endpoints contra a tela do Omie: o filtro `dDtAltDe` = 01/01/2000 traz o histórico inteiro.
 
 ## Regras
 

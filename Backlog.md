@@ -1,4 +1,4 @@
-O que falta construir no **dashboard-financeiro**, em ordem, com status, dono e dependência. Atualizado em 2026-11-18.
+O que falta construir no **dashboard-financeiro**, em ordem, com status, dono e dependência. Atualizado em 2026-11-24.
 
 **Como esta página funciona:**
 
@@ -37,30 +37,32 @@ Depende de 1.4 e 1.5 (✅). Toda tabela herda `ModeloDaEmpresa`, com unicidade c
 | 2.3 | Saldos por conta corrente, um por dia | ✅ PR #7 | Tech lead | [[Banco de Dados]] |
 | 2.4 | Registro de execuções da sincronização e ponto de corte por empresa | ✅ PR #7 | Tech lead | [[Sincronização]] |
 
-## Etapa 3: Sincronização 🔄
+## Etapa 3: Sincronização ✅
 
 Depende da etapa 2.
 
 | # | Item | Requisito | Status | Dono | Onde |
 |---|------|-----------|--------|------|------|
-| 3.1 | Comando por empresa, com lock próprio (advisory lock) e falha de uma empresa sem parar as outras | RNF-10 | ⏳ PR #8 aguardando revisão | Tech lead | [[Sincronização]] |
-| 3.2 | Incremental a cada ~5 min (alterados de ontem até hoje, upsert) | RF-06, RNF-08 | ⏳ PR #8 aguardando revisão | Tech lead | [[Sincronização]] |
-| 3.3 | Reconciliação diária: relê tudo, captura exclusões, atualiza cadastros e saldos | RF-07 | ⏳ PR #8 aguardando revisão | Tech lead | [[Sincronização]] |
-| 3.4 | Suspender a empresa em erro de credencial/bloqueio; não avançar o ponto de corte em falha | RNF-09, RNF-11 | ⏳ PR #8 aguardando revisão | Tech lead | [[Sincronização]] |
-| 3.5 | Registro de cada execução (início, fim, contagens, erro) | RNF-12, RF-04 | ⏳ PR #8 aguardando revisão | Tech lead | [[Sincronização]] |
+| 3.1 | Comando por empresa, com lock próprio (advisory lock) e falha de uma empresa sem parar as outras | RNF-10 | ✅ PR #8 | Tech lead | [[Sincronização]] |
+| 3.2 | Incremental a cada ~5 min (alterados de ontem até hoje, upsert) | RF-06, RNF-08 | ✅ PR #8 | Tech lead | [[Sincronização]] |
+| 3.3 | Reconciliação diária: relê tudo, captura exclusões, atualiza cadastros e saldos | RF-07 | ✅ PR #8 | Tech lead | [[Sincronização]] |
+| 3.4 | Suspender a empresa em erro de credencial/bloqueio; não avançar o ponto de corte em falha | RNF-09, RNF-11 | ✅ PR #8 | Tech lead | [[Sincronização]] |
+| 3.5 | Registro de cada execução (início, fim, contagens, erro) | RNF-12, RF-04 | ✅ PR #8 | Tech lead | [[Sincronização]] |
 
-## Etapa 4: API do dashboard ⬜
+## Etapa 4: API do dashboard 🔄
 
 Depende da etapa 3. Toda view usa `EscopoEmpresaMixin` e ganha teste de vazamento entre empresas.
 
 | # | Item | Requisito | Status | Dono | Onde |
 |---|------|-----------|--------|------|------|
-| 4.1 | **Detalhar:** filtros e colunas das contas a pagar/receber; granularidade do fluxo de caixa (dia, semana ou mês) e saldo por conta | RF-01 a RF-03 | ⏳ | Levi | [[Requisitos Funcionais]] |
+| 4.1 | Filtros e colunas das contas a pagar/receber; granularidade do fluxo de caixa. **Definidos provisoriamente pelo desenvolvimento (D-40)**; o ajuste fino fica para a revisão com o setor financeiro | RF-01 a RF-03 | ✅ provisório (D-40) | Levi | [[API do Dashboard]], "Para revisar com o setor financeiro" |
 | 4.1b | **Decidir:** contas marcadas `nao_fluxo` no Omie (7 ativas na Tática, 10% dos lançamentos) ficam fora do fluxo realizado? | RF-03 | ⏳ | Levi | [[Integração Omie]], "Etapa 11" |
-| 4.2 | Endpoint de contas a pagar | RF-01 | ⬜ | Tech lead | — |
-| 4.3 | Endpoint de contas a receber | RF-02 | ⬜ | Tech lead | — |
-| 4.4 | Endpoint de fluxo de caixa: realizado pelas linhas de conta corrente, previsto pelos títulos em aberto + previsões; **sem contar o mesmo dinheiro duas vezes** | RF-03 | ⬜ | Tech lead | [[Integração Omie]], "Etapa 8" |
-| 4.5 | "Atualizado há X min" | RF-04 | ⬜ | Tech lead | [[Sincronização]] |
+| 4.2 | Endpoint de contas a pagar | RF-01 | ⏳ PR #9 aguardando revisão | Tech lead | [[API do Dashboard]] |
+| 4.3 | Endpoint de contas a receber | RF-02 | ⏳ PR #9 aguardando revisão | Tech lead | [[API do Dashboard]] |
+| 4.4 | Endpoint de fluxo de caixa: realizado pelas linhas de conta corrente, previsto pelos títulos em aberto + previsões; **sem contar o mesmo dinheiro duas vezes** | RF-03 | ⏳ PR #9 aguardando revisão | Tech lead | [[API do Dashboard]] |
+| 4.5 | "Atualizado há X min" | RF-04 | ⏳ PR #9 aguardando revisão | Tech lead | [[API do Dashboard]] |
+| 4.6 | Saldo por conta corrente (a tabela já é preenchida pela sincronização) | RF-03 | ⬜ | Tech lead | [[API do Dashboard]] |
+| 4.7 | Revisão das regras provisórias com o setor financeiro | RF-01 a RF-03 | ⬜ | Levi | [[API do Dashboard]], "Para revisar com o setor financeiro" |
 
 ## Etapa 5: Deploy ⬜
 

@@ -14,7 +14,7 @@ O menu lateral tem todas as páginas. Se é a sua primeira vez aqui, leia nesta 
 | **Projeto** | [[Backlog]] · [[Visão Geral]] · [[Arquitetura]] · [[Glossário]] |
 | **Requisitos** | [[Requisitos Funcionais]] · [[Requisitos Não Funcionais]] |
 | **Acesso** | [[Autenticação]] · [[Papéis]] · [[Convite]] · [[Validação do JWT]] |
-| **Dados** | [[Banco de Dados]] · [[Integração Omie]] · [[Sincronização]] · [[Multiempresa]] |
+| **Dados** | [[Banco de Dados]] · [[Integração Omie]] · [[Sincronização]] · [[API do Dashboard]] · [[Multiempresa]] |
 | **Operação** | [[Deploy]] · [[Fluxo de Trabalho]] |
 | **Histórico** | [[Registro de Decisões]] |
 

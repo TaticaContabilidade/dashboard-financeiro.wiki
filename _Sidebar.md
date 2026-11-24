@@ -20,6 +20,7 @@
 - [[Banco de Dados]]
 - [[Integração Omie]]
 - [[Sincronização]]
+- [[API do Dashboard]]
 - [[Multiempresa]]
 
 **Operação**
