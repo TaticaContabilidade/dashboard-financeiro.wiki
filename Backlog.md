@@ -56,15 +56,15 @@ Depende da etapa 3. Toda view usa `EscopoEmpresaMixin` e ganha teste de vazament
 | # | Item | Requisito | Status | Dono | Onde |
 |---|------|-----------|--------|------|------|
 | 4.1 | Filtros e colunas das contas a pagar/receber; granularidade do fluxo de caixa. **Definidos provisoriamente pelo desenvolvimento (D-40)**; o ajuste fino fica para a revisão com o setor financeiro | RF-01 a RF-03 | ✅ provisório (D-40) | Levi | [[API do Dashboard]], "Para revisar com o setor financeiro" |
-| 4.1b | Contas marcadas `nao_fluxo` no Omie: **ficam fora do fluxo (realizado e previsto), com opção de incluir; saldo do fluxo em destaque** (D-43) | RF-03 | ✅ decidido; ⏳ PR #12 aguardando revisão | Levi | [[API do Dashboard]] |
+| 4.1b | Contas marcadas `nao_fluxo` no Omie: **ficam fora do fluxo (realizado e previsto), com opção de incluir; saldo do fluxo em destaque** (D-43) | RF-03 | ✅ PR #12 | Levi | [[API do Dashboard]] |
 | 4.2 | Endpoint de contas a pagar | RF-01 | ✅ PR #9 | Tech lead | [[API do Dashboard]] |
 | 4.3 | Endpoint de contas a receber | RF-02 | ✅ PR #9 | Tech lead | [[API do Dashboard]] |
 | 4.4 | Endpoint de fluxo de caixa: realizado pelas linhas de conta corrente, previsto pelos títulos em aberto + previsões; **sem contar o mesmo dinheiro duas vezes** | RF-03 | ✅ PR #9 | Tech lead | [[API do Dashboard]] |
 | 4.5 | "Atualizado há X min" | RF-04 | ✅ PR #9 | Tech lead | [[API do Dashboard]] |
-| 4.6 | Saldo por conta corrente (a tabela já é preenchida pela sincronização) | RF-03 | ⏳ PR #10 aguardando revisão | Tech lead | [[API do Dashboard]] |
-| 4.8 | Etapa 12 do teste real: medir o rateio de categorias | RF-03 | ⏳ PR #11 aguardando revisão; rodado em 24/11 (rateio comum nas receitas; decisão D-42) | Tech lead / Levi | [[Integração Omie]], "Etapa 12" |
-| 4.9 | Gastos por categoria (`por-categoria/`, `categorias/`, filtro `?categoria=`), D-41; rateio não sincronizado (D-42) | RF-03 | ⏳ PR #12 aguardando revisão | Tech lead | [[API do Dashboard]], "Gastos por categoria" |
-| 4.7 | Revisão das regras provisórias com o setor financeiro | RF-01 a RF-03 | ⬜ | Levi | [[API do Dashboard]], "Para revisar com o setor financeiro" |
+| 4.6 | Saldo por conta corrente (a tabela já é preenchida pela sincronização) | RF-03 | ✅ PR #10 | Tech lead | [[API do Dashboard]] |
+| 4.8 | Etapa 12 do teste real: medir o rateio de categorias | RF-03 | ✅ PR #11; rodado em 24/11 (rateio comum nas receitas; decisão D-42) | Tech lead / Levi | [[Integração Omie]], "Etapa 12" |
+| 4.9 | Gastos por categoria (`por-categoria/`, `categorias/`, filtro `?categoria=`), D-41; rateio não sincronizado (D-42) | RF-03 | ✅ PR #12 (rotas restauradas no PR #13, perdidas no merge) | Tech lead | [[API do Dashboard]], "Gastos por categoria" |
+| 4.7 | Revisão das regras provisórias com o setor financeiro, incluindo a diferença do saldo realizado de novembro com o Omie | RF-01 a RF-03 | ⬜ | Levi | [[API do Dashboard]], "Para revisar com o setor financeiro" |
 
 ## Etapa 5: Deploy ⬜
 
