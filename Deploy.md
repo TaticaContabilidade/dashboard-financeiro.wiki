@@ -48,6 +48,30 @@ Preços oficiais do Render em 25/11/2026 ([render.com/pricing](https://render.co
 
 **Passo a passo da criação (5.2, Levi, no dashboard):** na `forms-meta-db`, `CREATE DATABASE dashboard_financeiro;` e um role com senha forte dono só desse database → Web Service Docker apontando para o repo, branch `main`, health check `/api/health/` e as variáveis abaixo → os dois Cron Jobs com a mesma imagem e as mesmas variáveis, só trocando o comando → cadastrar a credencial Omie da Tática com `configurar_conta_omie` pelo Shell do Web Service.
 
+## Criar o database na `forms-meta-db`
+
+O Render não tem botão para criar um database dentro de uma instância existente: é feito por SQL, conectando com o usuário principal da instância.
+
+1. **Abrir a instância:** dashboard → `forms-meta-db` → **Info**. Anotar a **região**, a **versão do PostgreSQL** e o disco usado.
+2. **Liberar o seu IP, se for preciso:** em **Networking/Access Control**, o seu IP precisa estar permitido para conexão externa. Se você adicionar o IP só para esta tarefa, remova-o no fim.
+3. **Conectar:** botão **Connect** → aba **External** → copiar o **PSQL Command**. Ele contém a senha principal: não cole em chat nem em arquivo. Sem `psql` instalado, use o do Docker na mesma versão do servidor:
+   `docker run --rm -it postgres:16-alpine psql "<External Database URL>"`
+4. **Gerar a senha do role novo** num terminal à parte: `openssl rand -base64 32 | tr -d '/+='`. Sem `/`, `+` nem `=`, a senha não quebra a URL.
+5. **Rodar o SQL:**
+   ```sql
+   CREATE ROLE dashboard_financeiro WITH LOGIN PASSWORD '<senha gerada>';
+   CREATE DATABASE dashboard_financeiro;
+   REVOKE ALL ON DATABASE dashboard_financeiro FROM PUBLIC;
+   GRANT CONNECT, TEMPORARY ON DATABASE dashboard_financeiro TO dashboard_financeiro;
+   \c dashboard_financeiro
+   REVOKE ALL ON SCHEMA public FROM PUBLIC;
+   GRANT USAGE, CREATE ON SCHEMA public TO dashboard_financeiro;
+   ```
+   O role novo só cria e lê tabelas no database `dashboard_financeiro` e não tem acesso às tabelas do forms-meta. O database fica com o dono do usuário principal, porque no PostgreSQL 16 ele não consegue passar a posse para um role que acabou de criar, e isso não atrapalha as migrations. Se o `CREATE ROLE` for recusado por falta de permissão, pare aqui e avise o tech lead.
+6. **Conferir:** `\l` mostra o database. Depois, saia e teste o login do role novo com a mesma URL externa, trocando usuário, senha e database:
+   `psql "postgresql://dashboard_financeiro:<senha>@<host externo>/dashboard_financeiro" -c "select 1"`
+7. **Montar o `DATABASE_URL`** a partir da **Internal Database URL**, trocando usuário, senha e database: `postgresql://dashboard_financeiro:<senha>@<host interno>:5432/dashboard_financeiro`. Como o host interno (`dpg-...`) não termina em `.render.com`, a conexão é sem SSL, pela rede interna. Essa URL vai só nas variáveis do Web Service e dos Cron Jobs.
+
 ## Container
 
 - **`migrate` roda no start do container, não no build**, porque durante o build o Render não enxerga o Postgres interno. É o mesmo padrão do `forms-meta/backend/Dockerfile`.
