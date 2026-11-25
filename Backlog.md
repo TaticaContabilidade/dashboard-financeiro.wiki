@@ -72,7 +72,7 @@ Nada é criado no Render sem aprovação (RNF-13).
 
 | # | Item | Status | Dono | Onde |
 |---|------|--------|------|------|
-| 5.1 | Proposta com custo: Web Service, Cron Job (ou Background Worker), database + role na `forms-meta-db` | ⬜ | Tech lead | [[Deploy]] |
+| 5.1 | Proposta com custo: Web Service, Cron Job (ou Background Worker), database + role na `forms-meta-db` | 🔄 proposta escrita (≈ US$ 10–11/mês), aguardando aprovação | Tech lead | [[Deploy]] |
 | 5.2 | Aprovar e criar os recursos; definir as variáveis (`JWT_PUBLIC_KEY`, `OMIE_CREDENCIAIS_CHAVE`, `DATABASE_URL`...) | ⬜ | Levi | [[Deploy]] |
 
 ## Depois do básico rodando
