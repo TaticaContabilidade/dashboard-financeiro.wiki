@@ -184,7 +184,8 @@ A etapa 3 mostrava só os campos do 1º movimento. A etapa 9 juntou os campos de
 - **O cadastro de clientes traz `cnpj_cpf`, `pessoa_fisica`, endereço, inscrições e `dadosBancarios`:** a D-38 (não guardar) se aplica de fato. 1.501 clientes/fornecedores na Tática.
 - **`nao_fluxo = S` em 11 das 13 contas.** Usar a marcação como filtro esvaziaria o fluxo de caixa, então o significado não é o que supusemos ou a configuração da Tática é atípica.
 - **Medição (2026-11-18):** as 2 contas ativas **no fluxo** têm 2.433 dos 2.692 lançamentos de 90 dias (90%); as 7 ativas **fora do fluxo** têm 259 (10%); as 4 inativas, nenhum. A marcação parece coerente ("contas auxiliares fora do fluxo"), e não um erro de interpretação.
-- [ ] **Decisão do usuário:** confirmar no Omie quais são as 7 contas ativas fora do fluxo e se devem mesmo ficar fora. Recomendação do tech lead: seguir o Omie (o dashboard bate com o fluxo de caixa do próprio Omie), com opção de incluir essas contas desligada por padrão. **Até lá, o fluxo realizado não filtra por `nao_fluxo`.**
+- **Medição de jan–nov/2026 (2026-11-25):** as 7 contas fora do fluxo têm 5% dos lançamentos, 14% das entradas e 13% das saídas em valor, e **74% do saldo atual**; 187 das 716 transferências passam por elas.
+- **Decisão (D-43, 2026-11-25):** seguir o Omie. Contas `nao_fluxo` ficam fora do fluxo realizado **e do previsto**, com opção de incluí-las (`?incluir_fora_do_fluxo=true`); a tela de saldos destaca o saldo do fluxo. Ver [[API do Dashboard]].
 
 ### Etapa 12: rateio de categorias (2026-11-24)
 
@@ -223,7 +224,7 @@ Resultado com a conta da Tática (só contagens):
 **Cálculos** (sempre no servidor):
 
 - **Contas a pagar/receber:** só títulos (`CONTA_A_*`).
-- **Fluxo realizado:** só conta corrente, somando **`nValPago`**. Nunca `nValorMovCC`, que se repete em cada baixa do lote: somá-lo multiplicaria o pagamento. Contas com `nao_fluxo` ficariam fora, **mas a regra está suspensa** (ver "Etapa 11"); transferências entre contas próprias (TRAP/TRAR) se anulam no consolidado.
+- **Fluxo realizado:** só conta corrente, somando **`nValPago`**. Nunca `nValorMovCC`, que se repete em cada baixa do lote: somá-lo multiplicaria o pagamento. Contas com `nao_fluxo` ficam fora, com opção de incluir (D-43); transferências entre contas próprias (TRAP/TRAR) se anulam no consolidado.
 - **Fluxo previsto:** títulos em aberto (`nValAberto`) + previsões de contrato (`nValorTitulo`; 159 vêm sem valor e contam zero).
 - **Proteção contra previsão velha:** o incremental por alteração **não vê exclusões**. Quando a previsão é faturada, ela some do Omie, mas continuaria no nosso banco até a reconciliação diária. Para o previsto não contar duas vezes nesse intervalo, **uma previsão é ignorada no cálculo se já existir título a receber do mesmo contrato (`nCodCtr`) no mesmo mês de vencimento.** A reconciliação diária apaga as previsões que sumiram.
 

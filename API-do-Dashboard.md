@@ -9,6 +9,7 @@ Contrato dos endpoints que o React do forms-meta consome em `/financeiro` (RF-01
 - **Dinheiro:** sempre texto com 2 casas (`"1234.50"`), nunca número, para não perder centavos no JavaScript.
 - **Datas:** `AAAA-MM-DD`. Data inválida, período invertido ou valor fora da lista é **400** com o nome do campo, nunca ignorado em silêncio.
 - **Cancelados:** títulos com `cStatus = CANCELADO` no Omie ficam fora de tudo (listas, resumos e fluxo). O Omie os manda com `cLiquidado = S`; sem o filtro, apareceriam como pagos (1.572 na Tática).
+- **Contas fora do fluxo (D-43):** no fluxo de caixa e no fluxo por categoria, as contas marcadas `nao_fluxo` no Omie ficam **fora** do realizado e do previsto, como no relatório do próprio Omie. A tela pode incluí-las com `?incluir_fora_do_fluxo=true` (aceita só `true` ou `false`). Linha sem conta corrente definida continua. As listas de contas a pagar/receber não mudam.
 
 ## `GET /api/financeiro/contas-a-pagar/` e `/contas-a-receber/`
 
@@ -50,6 +51,8 @@ Resposta:
 |-----------|---------|--------|
 | `data_de`, `data_ate` | `AAAA-MM-DD` | o mês atual |
 | `granularidade` | `dia`, `semana` (segunda a domingo), `mes` | `mes` |
+| `categoria` | código ou grupo do Omie, vários por vírgula | todas |
+| `incluir_fora_do_fluxo` | `true`, `false` | `false` (D-43) |
 
 ```json
 {
@@ -94,7 +97,7 @@ Resposta:
 - O histórico começa na primeira sincronização (24/11/2026 na Tática): antes disso não há saldo gravado.
 - Lista as contas ativas (com ou sem saldo) e as inativas que tenham saldo até a data. Ordem: ativas primeiro, depois por descrição.
 - Campo que o Omie não informou vem `null`, não zero.
-- **Totais em dois cortes**, porque a regra das contas fora do fluxo ainda não foi decidida (backlog 4.1b): `saldo_atual` soma todas as contas, `saldo_atual_no_fluxo` só as que não estão marcadas `nao_fluxo`. A tela escolhe qual mostrar.
+- **Totais em dois cortes:** `saldo_atual_no_fluxo` (só as contas do fluxo) e `saldo_atual` (todas). **A tela destaca o saldo do fluxo** e mostra o total geral ao lado (D-43): na Tática, 74% do saldo está em contas fora do fluxo.
 
 ## `GET /api/financeiro/ultima-atualizacao/`
 
@@ -134,7 +137,7 @@ Para o gráfico de gastos/receitas por categoria.
 }
 ```
 
-- Mesmas regras do fluxo de caixa (D-36, D-40): realizado pelas linhas de conta corrente, previsto pelo valor em aberto dos títulos + previsões válidas, cancelados fora.
+- Mesmas regras do fluxo de caixa (D-36, D-40, D-43): realizado pelas linhas de conta corrente, previsto pelo valor em aberto dos títulos + previsões válidas, cancelados fora, contas fora do fluxo fora (com o mesmo `?incluir_fora_do_fluxo=true`).
 - **Valor líquido:** numa categoria de despesa, o dinheiro que voltou (estorno) é descontado; numa de receita, o que saiu é descontado.
 - **Transferências (`0.xx`) ficam fora**: não são gasto nem receita.
 - Grupos e subcategorias do maior para o menor; `percentual` é sobre o `total` (soma 100%, ou 99,99% por arredondamento). Categoria que somou zero não aparece.
@@ -165,7 +168,6 @@ Escolhas provisórias da D-40, a confirmar ou ajustar:
 
 - [ ] **Título atrasado fora do período:** o previsto só considera vencimentos dentro do período. Um título de outubro ainda em aberto não aparece no previsto de novembro. Alternativa: somar os atrasados no primeiro período.
 - [ ] **Transferências entre contas próprias** (`TRAP`/`TRAR`) entram no realizado como entrada e saída. O saldo fica certo, mas entradas e saídas aparecem infladas (1.127 + 1.129 linhas na Tática). Alternativa: tirá-las do fluxo consolidado.
-- [ ] **Contas fora do fluxo** (`nao_fluxo`): ainda entram no realizado. Decisão pendente em [[Integração Omie]], "Etapa 11" (backlog 4.1b).
 - [ ] **Filtros e colunas** das contas a pagar/receber: hoje período de vencimento, situação e categoria. Candidatos: fornecedor/cliente, conta corrente, período por pagamento ou emissão, busca por documento.
-- [ ] **Saldo por conta corrente:** qual total mostrar (todas as contas ou só as do fluxo) e quais dos saldos do Omie interessam (atual, conciliado, disponível, previsto).
+- [ ] **Saldo por conta corrente:** quais dos saldos do Omie interessam (atual, conciliado, disponível, previsto). O total em destaque já está decidido (D-43).
 - [ ] **Situação "vence hoje"**: hoje conta como `a_vencer`; o Omie mostra separado.
