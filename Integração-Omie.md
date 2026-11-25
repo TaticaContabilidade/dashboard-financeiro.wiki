@@ -209,7 +209,7 @@ Resultado com a conta da Tática (só contagens):
 - A lista `categorias` é confiável: as partes sempre fecham com o valor do título, com `codigo_categoria`, `percentual` e `valor`.
 - O `nCodTitulo` do movimento é o `codigo_lancamento_omie` do título: 508 títulos rateados foram casados pelos dois.
 
-- [ ] **Decisão do usuário:** sincronizar o rateio (proposta na conversa de 2026-11-24) ou aceitar a distorção nas receitas.
+**Decisão (D-42, 2026-11-25):** o rateio **não** é sincronizado; o gráfico por categoria usa a categoria do movimento e a distorção nas receitas fica documentada em [[API do Dashboard]]. A proposta descartada era uma tabela `financeiro_rateios` lida na reconciliação diária (~260 chamadas a mais por dia na Tática) para dividir cada pagamento pelos percentuais; fica como caminho se o financeiro precisar do gráfico de receitas exato.
 
 ## Regras fixadas pelo teste real (D-36)
 

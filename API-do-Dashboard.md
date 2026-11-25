@@ -104,17 +104,60 @@ Resposta:
 
 A última execução **bem-sucedida** da sincronização da empresa ([[Sincronização]]). Sem nenhuma: os dois campos `null`.
 
-## Gastos por categoria (proposta aprovada, D-41; ainda não implementado)
+## Categorias e gastos por categoria (D-41, D-42)
 
-Para o gráfico de gastos/receitas por categoria do frontend:
+O código de categoria do Omie tem estrutura fixa: `1.xx` receitas, `2.xx` despesas, `0.xx` transferências; o 2º nível (`2.03`) é o **grupo** e o 3º (`2.03.01`) a **subcategoria**, onde os lançamentos ficam. A numeração que o usuário vê no Omie ("1.1 - Serviços Prestados", "3.1 - Despesas com Pessoal") é o plano de contas escrito **na descrição**: os endpoints agrupam e filtram pelo código e mostram a descrição como está.
 
-- **`GET /api/financeiro/fluxo-de-caixa/por-categoria/`** com `data_de`, `data_ate`, `tipo` (`despesas` ou `receitas`) e `base` (`realizado` ou `previsto`). Devolve os grupos de categoria (2º nível do código, ex.: `2.03`) já somados, cada um com as subcategorias, o total e o percentual, do maior para o menor.
-- **Código × descrição:** o código interno do Omie segue um padrão fixo (`1.xx` receitas, `2.xx` despesas, `0.xx` transferências); a numeração que o usuário vê no Omie ("1.1 - Serviços Prestados", "3.1 - Despesas com Pessoal") é o plano de contas escrito **na descrição**. O endpoint agrupa e filtra pelo código e mostra a descrição como está.
+### `GET /api/financeiro/fluxo-de-caixa/por-categoria/`
+
+Para o gráfico de gastos/receitas por categoria.
+
+| Parâmetro | Valores | Padrão |
+|-----------|---------|--------|
+| `data_de`, `data_ate` | `AAAA-MM-DD` | o mês atual |
+| `tipo` | `despesas`, `receitas` | `despesas` |
+| `base` | `realizado` (pago, por data de pagamento), `previsto` (em aberto + previsões, por vencimento) | `realizado` |
+
+```json
+{
+  "data_de": "2026-11-01", "data_ate": "2026-11-30", "tipo": "despesas", "base": "realizado",
+  "total": "1000.00",
+  "categorias": [
+    {
+      "codigo": "2.03", "descricao": "3.1 - Despesas com Pessoal", "total": "750.00", "percentual": "75.00",
+      "subcategorias": [
+        {"codigo": "2.03.01", "descricao": "Salários", "total": "600.00", "percentual": "60.00"},
+        {"codigo": "2.03.02", "descricao": "Encargos", "total": "150.00", "percentual": "15.00"}
+      ]
+    }
+  ]
+}
+```
+
+- Mesmas regras do fluxo de caixa (D-36, D-40): realizado pelas linhas de conta corrente, previsto pelo valor em aberto dos títulos + previsões válidas, cancelados fora.
+- **Valor líquido:** numa categoria de despesa, o dinheiro que voltou (estorno) é descontado; numa de receita, o que saiu é descontado.
 - **Transferências (`0.xx`) ficam fora**: não são gasto nem receita.
-- **Valor líquido de estornos:** dinheiro que voltou numa categoria de despesa é descontado dela.
+- Grupos e subcategorias do maior para o menor; `percentual` é sobre o `total` (soma 100%, ou 99,99% por arredondamento). Categoria que somou zero não aparece.
 - Lançamento com categoria apagada do Omie cai em "Categoria não cadastrada", para o total fechar.
-- Junto: **`GET /api/financeiro/categorias/`** (árvore para o seletor) e o filtro **`?categoria=`** em contas a pagar/receber e fluxo (grupo traz as subcategorias; vários separados por vírgula).
-- Depende da etapa 12 do teste real (rateio), em [[Integração Omie]].
+- **Rateio não tratado (D-42):** o Omie põe uma categoria só em cada movimento; um título rateado entra inteiro nela. Nas despesas da Tática isso é desprezível (21 títulos); **nas receitas, cerca de 800 títulos rateados (546 com vencimento em 2026) podem cair na categoria errada**, e o gráfico de receitas pode não bater com o do Omie. Ver [[Integração Omie]], "Etapa 12".
+
+### `GET /api/financeiro/categorias/`
+
+Árvore das categorias da empresa, para o seletor do filtro:
+
+```json
+{"categorias": [
+  {"codigo": "2.03", "descricao": "3.1 - Despesas com Pessoal", "tipo": "despesa", "subcategorias": [
+    {"codigo": "2.03.01", "descricao": "Salários", "tipo": "despesa", "subcategorias": []}
+  ]}
+]}
+```
+
+`tipo`: `receita`, `despesa` ou `transferencia`.
+
+### Filtro `?categoria=`
+
+Em `contas-a-pagar/`, `contas-a-receber/` e `fluxo-de-caixa/`: `?categoria=2.03` (o grupo traz as subcategorias), `?categoria=2.03.01` ou vários separados por vírgula (`?categoria=2.03,1.01.02`). Código fora do formato é 400.
 
 ## Para revisar com o setor financeiro
 
@@ -123,6 +166,6 @@ Escolhas provisórias da D-40, a confirmar ou ajustar:
 - [ ] **Título atrasado fora do período:** o previsto só considera vencimentos dentro do período. Um título de outubro ainda em aberto não aparece no previsto de novembro. Alternativa: somar os atrasados no primeiro período.
 - [ ] **Transferências entre contas próprias** (`TRAP`/`TRAR`) entram no realizado como entrada e saída. O saldo fica certo, mas entradas e saídas aparecem infladas (1.127 + 1.129 linhas na Tática). Alternativa: tirá-las do fluxo consolidado.
 - [ ] **Contas fora do fluxo** (`nao_fluxo`): ainda entram no realizado. Decisão pendente em [[Integração Omie]], "Etapa 11" (backlog 4.1b).
-- [ ] **Filtros e colunas** das contas a pagar/receber: hoje só período de vencimento e situação. Candidatos: categoria, fornecedor/cliente, conta corrente, período por pagamento ou emissão, busca por documento.
+- [ ] **Filtros e colunas** das contas a pagar/receber: hoje período de vencimento, situação e categoria. Candidatos: fornecedor/cliente, conta corrente, período por pagamento ou emissão, busca por documento.
 - [ ] **Saldo por conta corrente:** qual total mostrar (todas as contas ou só as do fluxo) e quais dos saldos do Omie interessam (atual, conciliado, disponível, previsto).
 - [ ] **Situação "vence hoje"**: hoje conta como `a_vencer`; o Omie mostra separado.
