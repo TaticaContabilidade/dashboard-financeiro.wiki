@@ -66,13 +66,23 @@ Depende da etapa 3. Toda view usa `EscopoEmpresaMixin` e ganha teste de vazament
 | 4.9 | Gastos por categoria (`por-categoria/`, `categorias/`, filtro `?categoria=`), D-41; rateio não sincronizado (D-42) | RF-03 | ✅ PR #12 (rotas restauradas no PR #13, perdidas no merge) | Tech lead | [[API do Dashboard]], "Gastos por categoria" |
 | 4.7 | Revisão das regras provisórias com o setor financeiro, incluindo a diferença do saldo realizado de novembro com o Omie | RF-01 a RF-03 | ⬜ | Levi | [[API do Dashboard]], "Para revisar com o setor financeiro" |
 
+## Etapa 4b: Frontend e teste local 🔄
+
+Decidido em 26/11/2026 (D-44): o deploy espera o frontend testado localmente. O trabalho é no forms-meta, fora deste backlog; aqui fica só o que este serviço entrega.
+
+| # | Item | Status | Dono | Onde |
+|---|------|--------|------|------|
+| 4b.1 | Guia do que o forms-meta precisa: token RS256, claims, cliente HTTP, endpoints, teste local | ✅ | Tech lead | [[Guia do Frontend]] |
+| 4b.2 | Implementar token e telas no forms-meta | ⬜ | Levi / time do forms-meta | [[Guia do Frontend]] |
+| 4b.3 | Teste local ponta a ponta (forms-meta + financeiro) | ⬜ | Levi | [[Guia do Frontend]], "Testar localmente" |
+
 ## Etapa 5: Deploy ⬜
 
 Nada é criado no Render sem aprovação (RNF-13).
 
 | # | Item | Status | Dono | Onde |
 |---|------|--------|------|------|
-| 5.1 | Proposta com custo: Web Service, Cron Job (ou Background Worker), database + role na `forms-meta-db` | 🔄 proposta escrita (≈ US$ 10–11/mês), aguardando aprovação | Tech lead | [[Deploy]] |
+| 5.1 | Proposta com custo: Web Service, Cron Job (ou Background Worker), database + role na `forms-meta-db` | 🔄 proposta escrita (≈ US$ 10–11/mês); aguarda o teste local do frontend (D-44) | Tech lead | [[Deploy]] |
 | 5.2 | Aprovar e criar os recursos; definir as variáveis (`JWT_PUBLIC_KEY`, `OMIE_CREDENCIAIS_CHAVE`, `DATABASE_URL`...) | ⬜ | Levi | [[Deploy]] |
 
 ## Depois do básico rodando

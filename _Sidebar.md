@@ -21,6 +21,7 @@
 - [[Integração Omie]]
 - [[Sincronização]]
 - [[API do Dashboard]]
+  - [[Guia do Frontend]]
 - [[Multiempresa]]
 
 **Operação**
